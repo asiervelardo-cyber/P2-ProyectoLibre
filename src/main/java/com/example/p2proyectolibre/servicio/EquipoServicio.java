@@ -5,7 +5,6 @@ import com.example.p2proyectolibre.dto.EquipoListadoDto;
 import com.example.p2proyectolibre.excepcion.RecursoNoEncontradoException;
 import com.example.p2proyectolibre.modelo.Equipo;
 import com.example.p2proyectolibre.repositorio.EquipoRepositorio;
-import com.example.p2proyectolibre.repositorio.JugadorRepositorio;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
