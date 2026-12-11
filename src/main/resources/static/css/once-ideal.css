@@ -1,0 +1,814 @@
+/* Once Ideal: estilos comunes según la guía de estilos (tema oscuro único, acento verde lima). */
+
+:root {
+    --surface-000: #0B0D0C;
+    --surface-100: #121514;
+    --surface-200: #1A1E1C;
+    --surface-300: #242927;
+    --line: #2E3431;
+    --line-strong: #4A524E;
+    --ink: #F2F5F3;
+    --ink-muted: #A3ACA7;
+    --ink-subtle: #7F8883;
+    --lime: #B8F24A;
+    --lime-hover: #CDF77A;
+    --lime-soft: #24331A;
+    --danger: #FF6B6B;
+    --danger-soft: #3A1D1D;
+    --warning: #F5A524;
+    --info: #5CB8FF;
+    --card-bronze: #C48A54;
+    --card-silver: #C0C7CC;
+    --card-gold: #E6C34A;
+
+    --font-titulo: "Lexend", "Segoe UI", system-ui, sans-serif;
+    --font-texto: "Inter", "Segoe UI", system-ui, sans-serif;
+
+    color-scheme: dark;
+}
+
+/* ===== Base ===== */
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+html,
+body {
+    margin: 0;
+    min-height: 100%;
+}
+
+body {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    background: var(--surface-000);
+    color: var(--ink);
+    font: 400 15px/24px var(--font-texto);
+}
+
+main {
+    flex: 1;
+    width: 100%;
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 48px 48px 64px;
+}
+
+h1, h2, h3 {
+    margin: 0;
+    font-family: var(--font-titulo);
+    font-weight: 600;
+    text-wrap: balance;
+}
+
+h1 { font-size: 32px; line-height: 40px; }
+h2 { font-size: 24px; line-height: 32px; }
+h3 { font-size: 18px; line-height: 26px; }
+
+p { margin: 0; }
+
+a {
+    color: var(--info);
+}
+
+a:hover {
+    color: #8ECFFF;
+}
+
+:focus-visible {
+    outline: 2px solid var(--lime);
+    outline-offset: 2px;
+}
+
+/* ===== Menú principal ===== */
+.menu {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    background: var(--surface-100);
+    border-bottom: 1px solid var(--line);
+}
+
+.menu-interior {
+    display: flex;
+    align-items: center;
+    gap: 32px;
+    max-width: 1200px;
+    min-height: 64px;
+    margin: 0 auto;
+    padding: 0 48px;
+}
+
+.logo {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--ink);
+    text-decoration: none;
+}
+
+.logo:hover {
+    color: var(--ink);
+}
+
+.logo-simbolo {
+    display: inline-grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    border-radius: 4px;
+    background: var(--lime);
+    color: var(--surface-000);
+    font: 700 15px/1 var(--font-titulo);
+}
+
+.logo-nombre {
+    font: 600 18px/1 var(--font-titulo);
+}
+
+.menu-enlaces {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+}
+
+.menu-enlaces a {
+    padding: 8px 12px;
+    border-radius: 6px;
+    color: var(--ink-muted);
+    font: 500 14px/20px var(--font-texto);
+    text-decoration: none;
+}
+
+.menu-enlaces a:hover {
+    background: var(--surface-300);
+    color: var(--ink);
+}
+
+.menu-enlaces a.activo {
+    background: var(--lime-soft);
+    color: var(--lime);
+}
+
+/* ===== Pie de página ===== */
+.pie {
+    background: var(--surface-100);
+    border-top: 1px solid var(--line);
+    color: var(--ink-subtle);
+    font-size: 13px;
+    line-height: 20px;
+}
+
+.pie-interior {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 20px 48px;
+}
+
+/* ===== Cabecera de cada pantalla ===== */
+.cabecera-pantalla {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 32px;
+}
+
+.cabecera-pantalla .descripcion {
+    margin-top: 4px;
+    color: var(--ink-muted);
+}
+
+.acciones {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.migas {
+    margin-bottom: 4px;
+    font-size: 13px;
+    line-height: 20px;
+}
+
+/* ===== Botones ===== */
+.btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 40px;
+    padding: 0 16px;
+    border: 1px solid transparent;
+    border-radius: 6px;
+    background: none;
+    color: var(--ink);
+    font: 600 15px/1 var(--font-texto);
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.btn:hover {
+    color: var(--ink);
+}
+
+/* Principal: solo uno por pantalla. */
+.btn-principal {
+    background: var(--lime);
+    color: var(--surface-000);
+}
+
+.btn-principal:hover {
+    background: var(--lime-hover);
+    color: var(--surface-000);
+}
+
+.btn-secundario {
+    background: var(--surface-300);
+    border-color: var(--line-strong);
+}
+
+.btn-secundario:hover {
+    background: #2E3431;
+}
+
+.btn-fantasma:hover {
+    background: var(--surface-300);
+}
+
+.btn-peligro {
+    border-color: var(--danger);
+    color: var(--danger);
+}
+
+.btn-peligro:hover {
+    background: var(--danger-soft);
+    color: var(--danger);
+}
+
+/* Botones dentro de filas y tarjetas. */
+.btn-pequeno {
+    min-height: 36px;
+    padding: 0 12px;
+    font-size: 14px;
+}
+
+.btn:disabled,
+.btn[aria-disabled="true"] {
+    opacity: .4;
+    pointer-events: none;
+}
+
+/* Formularios en línea (por ejemplo, el botón de eliminar de una fila). */
+.form-en-linea {
+    display: inline;
+    margin: 0;
+}
+
+/* ===== Tarjetas y paneles ===== */
+.tarjeta {
+    padding: 16px;
+    border-radius: 8px;
+    background: var(--surface-200);
+}
+
+.tarjeta-grande {
+    padding: 24px;
+}
+
+.seccion {
+    padding: 24px;
+    border-radius: 8px;
+    background: var(--surface-100);
+}
+
+/* Contenido con panel de filtros a la izquierda. */
+.con-filtros {
+    display: grid;
+    grid-template-columns: 240px minmax(0, 1fr);
+    gap: 24px;
+    align-items: start;
+}
+
+/* ===== Campos de formulario ===== */
+.campo {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-bottom: 16px;
+}
+
+.campo label,
+.etiqueta {
+    color: var(--ink-muted);
+    font: 600 12px/16px var(--font-texto);
+    letter-spacing: .06em;
+    text-transform: uppercase;
+}
+
+.campo input,
+.campo select,
+.campo textarea {
+    width: 100%;
+    min-height: 40px;
+    padding: 8px 12px;
+    border: 1px solid var(--line-strong);
+    border-radius: 6px;
+    background: var(--surface-200);
+    color: var(--ink);
+    font: 400 15px/24px var(--font-texto);
+}
+
+.campo select[multiple] {
+    min-height: 160px;
+}
+
+.campo input::placeholder,
+.campo textarea::placeholder {
+    color: var(--ink-subtle);
+}
+
+.campo input:focus,
+.campo select:focus,
+.campo textarea:focus {
+    outline: 2px solid var(--lime);
+    outline-offset: 2px;
+    border-color: var(--lime);
+}
+
+.campo .ayuda {
+    color: var(--ink-muted);
+    font-size: 13px;
+    line-height: 20px;
+}
+
+/* Error: borde rojo y mensaje con icono, nunca solo el color. */
+.campo .invalido {
+    border-color: var(--danger);
+}
+
+.error-campo {
+    color: var(--danger);
+    font-size: 13px;
+    line-height: 20px;
+}
+
+.error-campo::before {
+    content: "⚠ ";
+}
+
+.rejilla-formulario {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 24px;
+}
+
+.campo-ancho {
+    grid-column: 1 / -1;
+}
+
+/* ===== Chips ===== */
+.chip {
+    display: inline-flex;
+    align-items: center;
+    min-height: 28px;
+    padding: 2px 10px;
+    border: 1px solid var(--line-strong);
+    border-radius: 4px;
+    background: var(--surface-200);
+    color: var(--ink);
+    font: 600 12px/16px var(--font-texto);
+    text-decoration: none;
+}
+
+.chip.seleccionado {
+    border-color: var(--lime);
+    background: var(--lime-soft);
+    color: var(--lime);
+}
+
+/* Etiqueta de posición (POR, DFC, MC, DC). */
+.posicion {
+    display: inline-block;
+    padding: 1px 6px;
+    border-radius: 4px;
+    background: var(--surface-300);
+    color: var(--ink);
+    font: 600 12px/16px var(--font-texto);
+    letter-spacing: .04em;
+    text-transform: uppercase;
+}
+
+/* ===== Media del jugador (color de su carta) ===== */
+.media {
+    display: inline-grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 4px;
+    color: var(--surface-000);
+    font: 700 18px/1 var(--font-titulo);
+    font-variant-numeric: tabular-nums;
+}
+
+.media-grande {
+    width: 56px;
+    height: 56px;
+    font-size: 28px;
+}
+
+.media-bronce { background: var(--card-bronze); }
+.media-plata { background: var(--card-silver); }
+.media-oro { background: var(--card-gold); }
+
+/* ===== Estado de mercado ===== */
+.estado {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 4px;
+    font: 600 12px/16px var(--font-texto);
+}
+
+.estado-pertenece_club {
+    background: var(--surface-300);
+    color: var(--ink-muted);
+}
+
+.estado-cedido {
+    background: #3A2E14;
+    color: var(--warning);
+}
+
+.estado-agente_libre {
+    background: var(--lime-soft);
+    color: var(--lime);
+}
+
+/* ===== Tablas ===== */
+.tabla-contenedor {
+    position: relative;
+    overflow-x: auto;
+    border-radius: 8px;
+    background: var(--surface-100);
+}
+
+.tabla {
+    width: 100%;
+    border-collapse: collapse;
+    font-variant-numeric: tabular-nums;
+}
+
+.tabla th {
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--line);
+    color: var(--ink-muted);
+    font: 600 12px/16px var(--font-texto);
+    letter-spacing: .06em;
+    text-align: left;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+
+.tabla th a {
+    color: inherit;
+    text-decoration: none;
+}
+
+.tabla th a:hover,
+.tabla th a.ordenado {
+    color: var(--lime);
+}
+
+.tabla td {
+    padding: 10px 16px;
+    border-bottom: 1px solid var(--line);
+    vertical-align: middle;
+}
+
+.tabla tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.tabla tbody tr:hover {
+    background: var(--surface-200);
+}
+
+.tabla .numero {
+    text-align: right;
+}
+
+.tabla .acciones-fila {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 6px;
+}
+
+.nombre-jugador {
+    font: 600 15px/22px var(--font-titulo);
+}
+
+.texto-secundario {
+    color: var(--ink-muted);
+    font-size: 13px;
+    line-height: 20px;
+}
+
+/* ===== Paginación ===== */
+.paginacion {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 16px;
+    color: var(--ink-muted);
+    font-size: 13px;
+}
+
+.paginas {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+}
+
+.paginas a,
+.paginas span {
+    display: inline-grid;
+    place-items: center;
+    min-width: 36px;
+    height: 36px;
+    padding: 0 10px;
+    border: 1px solid var(--line-strong);
+    border-radius: 6px;
+    background: var(--surface-200);
+    color: var(--ink);
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.paginas a:hover {
+    background: var(--surface-300);
+}
+
+.paginas .actual {
+    border-color: var(--lime);
+    background: var(--lime-soft);
+    color: var(--lime);
+}
+
+.paginas .desactivado {
+    opacity: .4;
+}
+
+/* ===== Avisos ===== */
+.aviso {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 24px;
+    padding: 12px 16px;
+    border: 1px solid;
+    border-radius: 8px;
+}
+
+.aviso::before {
+    font-weight: 700;
+}
+
+.aviso-exito {
+    border-color: var(--lime);
+    background: var(--lime-soft);
+    color: var(--lime);
+}
+
+.aviso-exito::before { content: "✓"; }
+
+.aviso-error {
+    border-color: var(--danger);
+    background: var(--danger-soft);
+    color: var(--danger);
+}
+
+.aviso-error::before { content: "⚠"; }
+
+.aviso-info {
+    border-color: var(--info);
+    background: #142433;
+    color: var(--info);
+}
+
+.aviso-info::before { content: "ℹ"; }
+
+/* ===== Estado vacío ===== */
+.vacio {
+    padding: 48px 24px;
+    color: var(--ink-muted);
+    text-align: center;
+}
+
+/* ===== Móvil ===== */
+@media (max-width: 760px) {
+    main {
+        padding: 32px 24px 48px;
+    }
+
+    .menu-interior {
+        flex-wrap: wrap;
+        gap: 8px 16px;
+        padding: 8px 24px;
+    }
+
+    .pie-interior {
+        padding: 20px 24px;
+    }
+
+    .con-filtros,
+    .rejilla-formulario {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .btn,
+    .menu-enlaces a,
+    .paginas a,
+    .paginas span {
+        min-height: 44px;
+    }
+
+    h1 {
+        font-size: 26px;
+        line-height: 32px;
+    }
+}
+
+/* ===== Pantallas de jugadores ===== */
+.panel-filtros {
+    position: sticky;
+    top: 88px;
+    padding: 20px;
+}
+
+.titulo-panel {
+    margin-bottom: 16px;
+    font-size: 18px;
+    line-height: 26px;
+}
+
+.acciones-panel {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.acciones-panel .btn {
+    flex: 1 1 auto;
+}
+
+.resumen-resultados {
+    margin-bottom: 12px;
+    color: var(--ink-muted);
+    font-size: 13px;
+    line-height: 20px;
+}
+
+.formulario {
+    max-width: 760px;
+}
+
+.acciones-formulario {
+    justify-content: flex-end;
+    margin-top: 8px;
+    padding-top: 24px;
+    border-top: 1px solid var(--line);
+}
+
+/* Texto solo para lectores de pantalla (cabecera de la columna de acciones). */
+.solo-lector {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+}
+
+@media (max-width: 760px) {
+    .panel-filtros {
+        position: static;
+    }
+}
+
+/* ===== Ancho de la página =====
+   Más ancho que los 1200 px de la guía, para que las tablas quepan sin desplazarse.
+   El menú, el contenido y el pie usan el mismo ancho para quedar alineados. */
+main,
+.menu-interior,
+.pie-interior {
+    max-width: 1480px;
+}
+
+.btn {
+    white-space: nowrap;
+}
+
+/* Cifras, valores y botones en una sola línea. */
+.tabla td,
+.tabla th {
+    padding-left: 12px;
+    padding-right: 12px;
+}
+
+.tabla .numero,
+.tabla .estado {
+    white-space: nowrap;
+}
+
+.tabla .acciones-fila {
+    flex-wrap: nowrap;
+}
+
+/* ===== Buscador y desplegable de filtros ===== */
+.buscador {
+    margin-bottom: 24px;
+    padding: 20px;
+}
+
+/* Fila siempre visible: campo de nombre y botones. */
+.fila-busqueda {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 16px;
+    align-items: end;
+}
+
+.buscador .campo {
+    margin-bottom: 0;
+}
+
+.desplegable-filtros {
+    margin-top: 16px;
+    border-top: 1px solid var(--line);
+}
+
+.filtros-resumen {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 40px;
+    margin-top: 12px;
+    padding: 6px 12px 6px 8px;
+    border-radius: 6px;
+    color: var(--ink);
+    font: 600 15px/24px var(--font-texto);
+    cursor: pointer;
+    list-style: none;
+}
+
+.filtros-resumen::-webkit-details-marker {
+    display: none;
+}
+
+/* Flecha que gira al abrir el desplegable. */
+.filtros-resumen::before {
+    content: "▸";
+    color: var(--ink-muted);
+    transition: transform .15s ease;
+}
+
+.desplegable-filtros[open] > .filtros-resumen::before {
+    transform: rotate(90deg);
+}
+
+.filtros-resumen:hover {
+    background: var(--surface-300);
+}
+
+/* Campos del desplegable: equipo, posición, estado y botón. */
+.filtros-campos {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) auto;
+    gap: 16px;
+    align-items: end;
+    margin-top: 12px;
+}
+
+@media (max-width: 900px) {
+    .filtros-campos {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+@media (max-width: 600px) {
+    .fila-busqueda {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .filtros-resumen::before {
+        transition: none;
+    }
+}

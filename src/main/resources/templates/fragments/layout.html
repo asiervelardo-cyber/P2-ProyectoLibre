@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<!-- Fragmentos comunes de todas las vistas: cabeza, menú, pie y media del jugador. -->
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<!-- Cabeza común. Uso: <head th:replace="~{fragments/layout :: head('Jugadores')}"></head> -->
+<head th:fragment="head(titulo)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${titulo} + ' · Once Ideal'">Once Ideal</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet"
+          href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Lexend:wght@600;700&display=swap">
+    <link rel="stylesheet" th:href="@{/css/once-ideal.css}">
+</head>
+<body>
+
+<!-- Menú principal. Uso: <header th:replace="~{fragments/layout :: cabecera('jugadores')}"></header>
+     El parámetro marca como activo el enlace de la sección actual. -->
+<header class="menu" th:fragment="cabecera(paginaActiva)">
+    <div class="menu-interior">
+        <a class="logo" th:href="@{/jugadores}">
+            <span class="logo-simbolo" aria-hidden="true">11</span>
+            <span class="logo-nombre">Once Ideal</span>
+        </a>
+        <nav class="menu-enlaces" aria-label="Navegación principal">
+            <a th:href="@{/jugadores}"
+               th:classappend="${paginaActiva == 'jugadores'} ? ' activo'">Jugadores</a>
+            <a th:href="@{/equipos}"
+               th:classappend="${paginaActiva == 'equipos'} ? ' activo'">Equipos</a>
+            <a th:href="@{/plantillas}"
+               th:classappend="${paginaActiva == 'plantillas'} ? ' activo'">Plantillas</a>
+        </nav>
+    </div>
+</header>
+
+<!-- Pie de página. Uso: <footer th:replace="~{fragments/layout :: pie}"></footer> -->
+<footer class="pie" th:fragment="pie">
+    <div class="pie-interior">
+        <span>© 2026 Once Ideal · Proyecto intermodular. No está afiliado a EA Sports.</span>
+    </div>
+</footer>
+
+<!-- Media del jugador con el color de su carta: bronce (menos de 65), plata (65-74) u oro (75 o más).
+     Uso: <span th:replace="~{fragments/layout :: media(${j.media})}"></span> -->
+<span th:fragment="media(valor)"
+      class="media"
+      th:classappend="${valor >= 75} ? ' media-oro' : (${valor >= 65} ? ' media-plata' : ' media-bronce')"
+      th:text="${valor}">80</span>
+
+</body>
+</html>

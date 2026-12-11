@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${jugadorId == null ? 'Nuevo jugador' : 'Editar jugador'})}"></head>
+<body>
+<header th:replace="~{fragments/layout :: cabecera('jugadores')}"></header>
+
+<main>
+    <!-- La misma plantilla sirve para crear (jugadorId == null) y para editar -->
+    <section class="cabecera-pantalla">
+        <div>
+            <p class="migas"><a th:href="@{/jugadores}">Jugadores</a> / <span
+                    th:text="${jugadorId == null} ? 'Nuevo jugador' : 'Editar jugador'">Nuevo jugador</span></p>
+            <h1 th:text="${jugadorId == null} ? 'Nuevo jugador' : 'Editar jugador'">Nuevo jugador</h1>
+            <p class="descripcion">Los campos marcados con * son obligatorios.</p>
+        </div>
+    </section>
+
+    <!-- th:object enlaza el formulario con el DTO; th:field rellena cada campo y conserva lo escrito si hay errores -->
+    <form class="seccion formulario"
+          th:action="${jugadorId == null} ? @{/jugadores} : @{/jugadores/{id}/editar(id=${jugadorId})}"
+          th:object="${formulario}" method="post" novalidate>
+
+        <!-- Aviso general si hay algún error -->
+        <div class="aviso aviso-error" th:if="${#fields.hasErrors('*')}">
+            Revisa los campos marcados en rojo e inténtalo de nuevo.
+        </div>
+
+        <div class="rejilla-formulario">
+            <div class="campo campo-ancho">
+                <label for="nombre">Nombre *</label>
+                <input id="nombre" type="text" th:field="*{nombre}" th:errorclass="invalido"
+                       placeholder="Por ejemplo, Lamine Yamal">
+                <span class="error-campo" th:if="${#fields.hasErrors('nombre')}" th:errors="*{nombre}"></span>
+            </div>
+
+            <div class="campo">
+                <label for="posicion">Posición *</label>
+                <select id="posicion" th:field="*{posicion}" th:errorclass="invalido">
+                    <option value="">Elige una posición</option>
+                    <option th:each="po : ${posiciones}" th:value="${po}" th:text="${po.etiqueta}">Portero</option>
+                </select>
+                <span class="error-campo" th:if="${#fields.hasErrors('posicion')}" th:errors="*{posicion}"></span>
+            </div>
+
+            <div class="campo">
+                <label for="seleccion">Selección *</label>
+                <input id="seleccion" type="text" th:field="*{seleccion}" th:errorclass="invalido"
+                       placeholder="Por ejemplo, España">
+                <span class="error-campo" th:if="${#fields.hasErrors('seleccion')}" th:errors="*{seleccion}"></span>
+            </div>
+
+            <div class="campo">
+                <label for="media">Media *</label>
+                <input id="media" type="number" min="1" max="99" th:field="*{media}" th:errorclass="invalido">
+                <span class="error-campo" th:if="${#fields.hasErrors('media')}" th:errors="*{media}"></span>
+            </div>
+
+            <div class="campo">
+                <label for="potencial">Potencial *</label>
+                <input id="potencial" type="number" min="1" max="99" th:field="*{potencial}" th:errorclass="invalido">
+                <span class="ayuda">Nunca menor que la media.</span>
+                <span class="error-campo" th:if="${#fields.hasErrors('potencial')}" th:errors="*{potencial}"></span>
+            </div>
+
+            <div class="campo">
+                <label for="edad">Edad *</label>
+                <input id="edad" type="number" min="15" max="45" th:field="*{edad}" th:errorclass="invalido">
+                <span class="error-campo" th:if="${#fields.hasErrors('edad')}" th:errors="*{edad}"></span>
+            </div>
+
+            <div class="campo">
+                <label for="altura">Altura (m) *</label>
+                <input id="altura" type="number" step="0.01" min="1.40" max="2.20" th:field="*{altura}"
+                       th:errorclass="invalido" placeholder="1.80">
+                <span class="error-campo" th:if="${#fields.hasErrors('altura')}" th:errors="*{altura}"></span>
+            </div>
+
+            <div class="campo campo-ancho">
+                <label for="valor">Valor de mercado (€) *</label>
+                <input id="valor" type="number" min="0" step="100000" th:field="*{valor}" th:errorclass="invalido"
+                       placeholder="25000000">
+                <span class="error-campo" th:if="${#fields.hasErrors('valor')}" th:errors="*{valor}"></span>
+            </div>
+
+            <!-- Los <select> se cargan desde la base de datos y los enums (cargarOpciones en el controlador) -->
+            <div class="campo">
+                <label for="equipoId">Equipo</label>
+                <select id="equipoId" th:field="*{equipoId}">
+                    <option value="">Sin equipo (agente libre)</option>
+                    <option th:each="equipo : ${equipos}" th:value="${equipo.id}" th:text="${equipo.nombre}">Real Madrid</option>
+                </select>
+            </div>
+
+            <div class="campo">
+                <label for="estadoMercado">Estado de mercado *</label>
+                <select id="estadoMercado" th:field="*{estadoMercado}" th:errorclass="invalido">
+                    <option value="">Elige un estado</option>
+                    <option th:each="es : ${estados}" th:value="${es}" th:text="${es.etiqueta}">Agente libre</option>
+                </select>
+                <span class="error-campo" th:if="${#fields.hasErrors('estadoMercado')}"
+                      th:errors="*{estadoMercado}"></span>
+            </div>
+        </div>
+
+        <!-- Errores de las reglas con @AssertTrue (el nombre es el del método sin "is") -->
+        <p class="error-campo" th:if="${#fields.hasErrors('potencialValido')}" th:errors="*{potencialValido}"></p>
+        <p class="error-campo" th:if="${#fields.hasErrors('estadoCoherente')}" th:errors="*{estadoCoherente}"></p>
+
+        <div class="acciones acciones-formulario">
+            <a class="btn btn-fantasma" th:href="@{/jugadores}">Cancelar</a>
+            <button type="submit" class="btn btn-principal"
+                    th:text="${jugadorId == null} ? 'Crear jugador' : 'Guardar cambios'">Crear jugador</button>
+        </div>
+    </form>
+</main>
+
+<footer th:replace="~{fragments/layout :: pie}"></footer>
+</body>
+</html>
