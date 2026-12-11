@@ -10,11 +10,11 @@ import org.springframework.format.annotation.DateTimeFormat;
 
 import java.time.LocalDate;
 
+// Datos del formulario de equipo con sus validaciones (DTO de entrada).
 @Getter
 @Setter
 @NoArgsConstructor
 public class EquipoFormulario {
-
     @NotBlank(message = "Escribe el nombre del equipo.")
     @Size(max = 80, message = "Máximo 80 caracteres.")
     private String nombre;

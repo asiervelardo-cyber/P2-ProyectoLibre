@@ -1,8 +1,8 @@
 <!DOCTYPE html>
-<!-- Fragmentos comunes de todas las vistas: cabeza, menú, pie y media del jugador. -->
 <html lang="es" xmlns:th="http://www.thymeleaf.org">
 
-<!-- Cabeza común. Uso: <head th:replace="~{fragments/layout :: head('Jugadores')}"></head> -->
+<!-- Trozos comunes de todas las páginas: head, menú, pie y la caja de la media.
+     Se usan con th:replace para no repetir código en cada página -->
 <head th:fragment="head(titulo)">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -15,8 +15,7 @@
 </head>
 <body>
 
-<!-- Menú principal. Uso: <header th:replace="~{fragments/layout :: cabecera('jugadores')}"></header>
-     El parámetro marca como activo el enlace de la sección actual. -->
+<!-- Menú de arriba. paginaActiva marca en verde la sección en la que estás -->
 <header class="menu" th:fragment="cabecera(paginaActiva)">
     <div class="menu-interior">
         <a class="logo" th:href="@{/jugadores}">
@@ -34,15 +33,14 @@
     </div>
 </header>
 
-<!-- Pie de página. Uso: <footer th:replace="~{fragments/layout :: pie}"></footer> -->
+<!-- Pie de página -->
 <footer class="pie" th:fragment="pie">
     <div class="pie-interior">
         <span>© 2026 Once Ideal · Proyecto intermodular. No está afiliado a EA Sports.</span>
     </div>
 </footer>
 
-<!-- Media del jugador con el color de su carta: bronce (menos de 65), plata (65-74) u oro (75 o más).
-     Uso: <span th:replace="~{fragments/layout :: media(${j.media})}"></span> -->
+<!-- Caja de la media con el color de la carta: oro 75 o más, plata de 65 a 74 y bronce por debajo -->
 <span th:fragment="media(valor)"
       class="media"
       th:classappend="${valor >= 75} ? ' media-oro' : (${valor >= 65} ? ' media-plata' : ' media-bronce')"

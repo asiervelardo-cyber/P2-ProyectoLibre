@@ -12,16 +12,23 @@ import jakarta.persistence.Table;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+
 import java.time.LocalDate;
 import java.util.HashSet;
 import java.util.Set;
 
+// Tabla equipo. Un equipo tiene muchos jugadores.
+// Sin CascadeType.REMOVE en jugadores: así es la base de datos la que impide borrar
+// un equipo que todavía tiene jugadores.
+//
+// CHECKLIST DE DEPURACIÓN (comprobado)
+// - Las tablas se crean con ddl-auto=update y existe la clave foránea jugador.equipo_id:
+//   al borrar un equipo con jugadores MariaDB da el error 1451 (foreign key constraint fails).
 @Entity
 @Table(name = "equipo")
 @Getter
 @Setter
 @NoArgsConstructor
-
 public class Equipo {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -45,6 +52,8 @@ public class Equipo {
     @Column(length = 30)
     private Formacion formacion;
 
+    // Lado inverso de la relación: la clave foránea está en jugador (equipo_id).
+    // El valor total no se guarda, se calcula en la consulta del repositorio.
     @OneToMany(mappedBy = "equipo")
     private Set<Jugador> jugadores = new HashSet<>();
 }

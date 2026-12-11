@@ -14,16 +14,17 @@ import jakarta.persistence.Table;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+
 import java.time.LocalDate;
 import java.util.HashSet;
 import java.util.Set;
 
+// Tabla plantilla. Una plantilla tiene muchos jugadores y un jugador puede estar en muchas.
 @Entity
 @Table(name = "plantilla")
 @Getter
 @Setter
 @NoArgsConstructor
-
 public class Plantilla {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -45,5 +46,7 @@ public class Plantilla {
             joinColumns = @JoinColumn(name = "plantilla_id"),
             inverseJoinColumns = @JoinColumn(name = "jugador_id")
     )
+    // Relación muchos a muchos con la tabla intermedia plantilla_jugador.
+    // Plantilla es la dueña, así que se cambia desde aquí.
     private Set<Jugador> jugadores = new HashSet<>();
 }

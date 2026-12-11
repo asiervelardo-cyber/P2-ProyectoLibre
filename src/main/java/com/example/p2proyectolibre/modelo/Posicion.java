@@ -1,5 +1,6 @@
 package com.example.p2proyectolibre.modelo;
 
+// Posiciones de un jugador. Cada uno tiene su etiqueta en español para enseñarla en la web.
 public enum Posicion {
     PORTERO("Portero"),
     DEFENSA_CENTRAL("Defensa central"),
@@ -20,5 +21,6 @@ public enum Posicion {
 
     Posicion(String etiqueta) { this.etiqueta = etiqueta; }
 
-    public String getEtiqueta() { return etiqueta;}
+    // Devuelve el texto para la vista
+    public String getEtiqueta() { return etiqueta; }
 }

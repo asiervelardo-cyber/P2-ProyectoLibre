@@ -18,16 +18,15 @@ import lombok.Setter;
 
 import java.math.BigDecimal;
 
-/**
- * DTO de entrada del formulario de alta y edición de jugadores.
- * El equipo llega como id (equipoId): el servicio busca la entidad Equipo.
- * Si equipoId es null, el jugador es agente libre.
- */
+// Datos del formulario de jugador (crear y editar) con sus validaciones.
+// Es un DTO de entrada: el formulario no usa la entidad Jugador directamente.
+//
+// CHECKLIST DE DEPURACIÓN (comprobado)
+// - Con el formulario vacío salen los mensajes de @NotBlank y @NotNull y no se guarda nada.
 @Getter
 @Setter
 @NoArgsConstructor
 public class JugadorFormulario {
-
     @NotBlank(message = "Escribe el nombre del jugador.")
     @Size(max = 80, message = "Máximo 80 caracteres.")
     private String nombre;
@@ -47,7 +46,6 @@ public class JugadorFormulario {
     @Max(value = 99, message = "El potencial va de 1 a 99.")
     private Integer potencial;
 
-    // En metros, por ejemplo 1.85. Encaja con la columna decimal(3,2).
     @NotNull(message = "Escribe la altura.")
     @DecimalMin(value = "1.30", message = "La altura mínima es 1.30 m.")
     @DecimalMax(value = "3.00", message = "La altura máxima es 3.00 m.")
@@ -61,7 +59,6 @@ public class JugadorFormulario {
     @NotNull(message = "Elige una posición.")
     private Posicion posicion;
 
-    // Valor de mercado en euros.
     @NotNull(message = "Escribe el valor de mercado.")
     @PositiveOrZero(message = "El valor no puede ser negativo.")
     private Long valor;
@@ -69,16 +66,15 @@ public class JugadorFormulario {
     @NotNull(message = "Elige el estado de mercado.")
     private EstadoMercado estadoMercado;
 
-    // Puede quedar vacío: agente libre.
     private Long equipoId;
 
-    // Regla del modo Carrera: el potencial nunca es menor que la media.
+    // El potencial no puede ser menor que la media
     @AssertTrue(message = "El potencial no puede ser menor que la media.")
     public boolean isPotencialValido() {
         return media == null || potencial == null || potencial >= media;
     }
 
-    // Un agente libre no tiene equipo, y un jugador con equipo no puede ser agente libre.
+    // Si es agente libre no puede tener equipo, y si no tiene equipo tiene que ser agente libre
     @AssertTrue(message = "Un agente libre no puede tener equipo, y sin equipo tiene que ser agente libre.")
     public boolean isEstadoCoherente() {
         if (estadoMercado == null) {

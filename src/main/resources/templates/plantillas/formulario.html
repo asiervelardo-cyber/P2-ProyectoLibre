@@ -13,10 +13,9 @@
         </div>
     </section>
 
-    <!-- th:object enlaza el formulario con el DTO; th:field rellena cada campo y conserva lo escrito si hay errores -->
+    <!-- th:object enlaza con el formulario del controlador y th:field guarda lo escrito si hay errores -->
     <form class="seccion formulario formulario-plantilla" th:action="@{/plantillas}" th:object="${formulario}" method="post" novalidate>
 
-        <!-- Aviso general si hay algún error -->
         <div class="aviso aviso-error" th:if="${#fields.hasErrors('*')}">
             Revisa los campos marcados en rojo e inténtalo de nuevo.
         </div>
@@ -38,15 +37,12 @@
                 <span class="error-campo" th:if="${#fields.hasErrors('formacion')}" th:errors="*{formacion}"></span>
             </div>
 
-            <!-- Jugadores: una casilla por jugador. th:field sobre una lista (jugadorIds)
-                 marca las casillas que ya estaban elegidas si el formulario vuelve con errores. -->
             <fieldset class="campo campo-ancho grupo-casillas">
                 <legend class="etiqueta">Jugadores</legend>
                 <p class="ayuda">Puedes dejarla vacía y añadir jugadores más tarde.</p>
 
-                <!-- Buscador y filtros. No es un formulario aparte (no se puede meter un form dentro de otro):
-                     sus campos no tienen name, así que no se envían al crear la plantilla.
-                     Filtran la lista en el navegador con JavaScript y no pierden las casillas marcadas. -->
+                <!-- Buscador y filtros de jugadores. No es un form porque no se puede meter un form dentro de otro,
+                     y sus campos no tienen name para que no se envíen. Filtran con el JavaScript de abajo -->
                 <div class="buscador buscador-casillas">
                     <div class="campo">
                         <label for="filtroTexto">Buscar jugador</label>
@@ -100,7 +96,8 @@
                     · <span id="contadorElegidos">0 elegidos</span>
                 </p>
 
-                <!-- Los data-* guardan equipo, posición y estado de cada jugador para poder filtrar -->
+                <!-- Una casilla por jugador. Los data-* guardan equipo, posición y estado para poder filtrar.
+                     th:field marca otra vez las casillas elegidas si el formulario vuelve con errores -->
                 <div class="lista-casillas" id="listaCasillas">
                     <label class="casilla" th:each="j : ${jugadores}"
                            th:attr="data-nombre=${j.nombre},data-equipo=${j.equipoId != null ? j.equipoId : 'sin'},data-posicion=${j.posicion},data-estado=${j.estadoMercado}">
@@ -128,8 +125,7 @@
 
 <footer th:replace="~{fragments/layout :: pie}"></footer>
 
-<!-- Filtro de la lista de jugadores en el navegador.
-     Solo oculta casillas: las marcadas se envían igual aunque estén ocultas. -->
+<!-- Filtra las casillas en el navegador. Solo las oculta, así las que estén marcadas se envían igual -->
 <script>
     (function () {
         const texto = document.getElementById('filtroTexto');
@@ -142,9 +138,10 @@
         const sinCoincidencias = document.getElementById('sinCoincidencias');
         const chipFiltros = document.getElementById('chipFiltros');
 
-        // Quita tildes y mayúsculas para que "mbappe" encuentre "Mbappé"
+        // Quita tildes y mayúsculas para que "mbappe" encuentre a "Mbappé"
         const normalizar = t => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 
+        // Enseña solo las casillas que cumplen el texto y los filtros, y actualiza el contador
         function filtrar() {
             const busqueda = normalizar(texto.value.trim());
             let visibles = 0;
@@ -162,12 +159,13 @@
             chipFiltros.hidden = !(equipo.value || posicion.value || estado.value);
         }
 
+        // Cuenta cuántos jugadores hay marcados
         function contarElegidos() {
             const n = casillas.filter(c => c.querySelector('input').checked).length;
             contadorElegidos.textContent = n + (n === 1 ? ' elegido' : ' elegidos');
         }
 
-        // Enter en el buscador no debe enviar el formulario de la plantilla
+        // Enter en el buscador no tiene que enviar la plantilla
         texto.addEventListener('keydown', e => { if (e.key === 'Enter') e.preventDefault(); });
         texto.addEventListener('input', filtrar);
         [equipo, posicion, estado].forEach(s => s.addEventListener('change', filtrar));

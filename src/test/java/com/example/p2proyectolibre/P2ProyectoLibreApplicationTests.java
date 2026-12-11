@@ -5,9 +5,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 
 @SpringBootTest
 class P2ProyectoLibreApplicationTests {
-
     @Test
     void contextLoads() {
     }
-
 }

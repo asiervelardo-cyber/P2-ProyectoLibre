@@ -12,10 +12,13 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.LocalDate;
 import java.util.List;
 
+// Lógica de las plantillas. Por defecto solo lectura, y crear y eliminar con su @Transactional.
+// Ejemplo de separación: aquí se buscan los jugadores marcados y se meten en la plantilla,
+// el controlador solo pasa el formulario.
+// Patrones: capa de Servicio, inyección por constructor y SRP.
 @Service
 @Transactional(readOnly = true)
 public class PlantillaServicio {
-
     private final PlantillaRepositorio plantillaRepositorio;
     private final JugadorRepositorio jugadorRepositorio;
 
@@ -24,16 +27,17 @@ public class PlantillaServicio {
         this.jugadorRepositorio = jugadorRepositorio;
     }
 
-    // Para el <select> de equipos del formulario y del filtro de jugadores.
+    // Plantillas ordenadas por nombre
     public List<Plantilla> listarParaSelector() {
         return plantillaRepositorio.findAllByOrderByNombreAsc();
     }
 
-    // Para la página de equipos: cada uno con su número de jugadores y valor total.
+    // Plantillas con su número de jugadores y valor total, para el listado
     public List<PlantillaListadoDto> listarConTotales() {
         return plantillaRepositorio.listarConTotales();
     }
 
+    // Mira si ya hay una plantilla con ese nombre
     public boolean nombreExiste(String nombre) {
         if (nombre == null || nombre.isBlank()) {
             return false;
@@ -41,6 +45,7 @@ public class PlantillaServicio {
         return plantillaRepositorio.existsByNombreIgnoreCase(nombre.trim());
     }
 
+    // Crea la plantilla con la fecha de hoy
     @Transactional
     public Plantilla crear(PlantillaFormulario formulario) {
         Plantilla plantilla = new Plantilla();
@@ -49,19 +54,18 @@ public class PlantillaServicio {
         return plantillaRepositorio.save(plantilla);
     }
 
-    // Si el equipo tiene jugadores, la clave foránea rechaza el DELETE
-    // y salta DataIntegrityViolationException (409 en el @ControllerAdvice).
+    // Borra una plantilla (404 si no existe). Los jugadores siguen existiendo
     @Transactional
     public void eliminar(Long id) {
         Plantilla plantilla = plantillaRepositorio.findById(id)
                 .orElseThrow(() -> new RecursoNoEncontradoException(
-                        "No existe ningún equipo con id " + id + "."));
+                        "No existe ninguna plantilla con id " + id + "."));
         plantillaRepositorio.delete(plantilla);
-        // flush() lanza el DELETE ahora, para que el error salte dentro de este método.
         plantillaRepositorio.flush();
     }
 
-    // Copia los datos del formulario a la entidad.
+    // Pasa el nombre y la formación, y cambia los jugadores por los que se han marcado
+    // (los busco todos de una vez con findAllById).
     private void aplicarFormulario(Plantilla plantilla, PlantillaFormulario formulario) {
         plantilla.setNombre(formulario.getNombre().trim());
         plantilla.setFormacion(formulario.getFormacion());

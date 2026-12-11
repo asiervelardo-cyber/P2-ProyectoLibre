@@ -1,5 +1,6 @@
 package com.example.p2proyectolibre.modelo;
 
+// Formaciones del FC 26. Cada uno tiene su etiqueta en español para enseñarla en la web.
 public enum Formacion {
     F_3_1_4_2("3-1-4-2"),
     F_3_4_1_2("3-4-1-2"),
@@ -37,5 +38,6 @@ public enum Formacion {
 
     Formacion(String etiqueta) { this.etiqueta = etiqueta; }
 
-    public String getEtiqueta() { return etiqueta;}
+    // Devuelve el texto para la vista
+    public String getEtiqueta() { return etiqueta; }
 }

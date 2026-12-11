@@ -7,28 +7,24 @@ import org.springframework.data.jpa.repository.Query;
 
 import java.util.List;
 
+// Consultas de plantillas. Patrón Repositorio: Spring Data JPA crea la implementación.
+// Consultas derivadas y una @Query JPQL con DTO para el listado.
 public interface PlantillaRepositorio extends JpaRepository<Plantilla, Long> {
-	@Query(
-			value = """
-					SELECT new com.example.p2proyectolibre.dto.PlantillaListadoDto(
-						p.id,
-            			p.nombre,
-						p.formacion,
-						p.fechaCreacion,
-					    COUNT(j.id),
-          				SUM(j.valor)
-					)
-					FROM Plantilla p
-					LEFT JOIN p.jugadores j
-					GROUP BY p.id, p.nombre, p.formacion, p.fechaCreacion
-					ORDER BY p.nombre
-					"""
-	)
-	List<PlantillaListadoDto> listarConTotales();
+    @Query("""
+            SELECT new com.example.p2proyectolibre.dto.PlantillaListadoDto(
+                p.id, p.nombre, p.formacion, p.fechaCreacion, COUNT(j.id), SUM(j.valor))
+            FROM Plantilla p
+            LEFT JOIN p.jugadores j
+            GROUP BY p.id, p.nombre, p.formacion, p.fechaCreacion
+            ORDER BY p.nombre
+            """)
+    // Plantillas con el número de jugadores y la suma de su valor. LEFT JOIN para que
+    // salgan también las plantillas vacías.
+    List<PlantillaListadoDto> listarConTotales();
 
-	// Derived Query: plantillas ordenadas de la A a la Z, para los <select>.
-	List<Plantilla> findAllByOrderByNombreAsc();
+    // Todas las plantillas ordenadas por nombre
+    List<Plantilla> findAllByOrderByNombreAsc();
 
-	// Derived Query: comprueba si ya existe una plantilla con ese nombre, sin distinguir mayúsculas.
-	boolean existsByNombreIgnoreCase(String nombre);
+    // true si ya existe una plantilla con ese nombre
+    boolean existsByNombreIgnoreCase(String nombre);
 }
