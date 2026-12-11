@@ -13,6 +13,16 @@ import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 
+// Controlador de plantillas: listado con totales, alta eligiendo jugadores y borrado.
+//
+// CHECKLIST DE DEPURACIÓN
+// - Whitelabel 404: la ruta del enlace o del form no coincide con la del @GetMapping o @PostMapping.
+// - Template not found: el return tiene que coincidir con la carpeta y el nombre en templates.
+// - No salen los errores del formulario: falta @Valid o el BindingResult no va justo después del formulario.
+// - El formulario no se rellena: el @ModelAttribute tiene que llamarse "formulario" igual que en th:object.
+// - Al volver con errores un select sale vacío: hay que volver a cargar las opciones en el POST.
+// - Al recargar se repite la acción: después de un POST siempre redirect.
+// - Los filtros de jugadores no filtran: van con JavaScript en la vista, mirar la consola del navegador (F12).
 @Controller
 public class PlantillaControlador {
     private final PlantillaServicio plantillaServicio;
@@ -25,6 +35,8 @@ public class PlantillaControlador {
         this.equipoServicio = equipoServicio;
     }
 
+    // Listado de plantillas con formación, número de jugadores y valor total.
+    // creado y eliminado son para enseñar el mensaje de éxito.
     @GetMapping("/plantillas")
     public String listar(@RequestParam(name = "creado", defaultValue = "false") boolean creado,
                          @RequestParam(name = "eliminado", defaultValue = "false") boolean eliminado,
@@ -39,6 +51,7 @@ public class PlantillaControlador {
         return "plantillas/lista";
     }
 
+    // Enseña el formulario vacío para crear una plantilla
     @GetMapping("/plantillas/nueva")
     public String nuevaPlantilla(Model model) {
         model.addAttribute("formulario", new PlantillaFormulario());
@@ -46,11 +59,11 @@ public class PlantillaControlador {
         return "plantillas/formulario";
     }
 
+    // Guarda la plantilla con los jugadores marcados. Si hay errores vuelve al formulario
     @PostMapping("/plantillas")
     public String crear(@Valid @ModelAttribute("formulario") PlantillaFormulario formulario,
                         BindingResult resultado, Model model) {
         if (resultado.hasErrors()) {
-            // Se vuelve al formulario con lo escrito, los errores y las opciones de los selects
             cargarOpciones(model);
             return "plantillas/formulario";
         }
@@ -58,13 +71,15 @@ public class PlantillaControlador {
         return "redirect:/plantillas?creado=true";
     }
 
+    // Borra la plantilla. Los jugadores no se borran, solo se quita la relación
     @PostMapping("/plantillas/{id}/eliminar")
     public String eliminarPlantilla(@PathVariable Long id) {
         plantillaServicio.eliminar(id);
         return "redirect:/plantillas?eliminado=true";
     }
 
-    // Datos para los selects del formulario: formaciones y jugadores
+    // Carga las formaciones, los jugadores para elegir y lo que necesitan los filtros
+    // (equipos, posiciones y estados). Los jugadores van como DTO porque el equipo es LAZY.
     private void cargarOpciones(Model model) {
         model.addAttribute("formaciones", Formacion.values());
         model.addAttribute("jugadores", jugadorServicio.listarParaSelector());

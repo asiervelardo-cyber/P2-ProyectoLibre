@@ -10,11 +10,16 @@ import org.springframework.format.annotation.DateTimeFormat;
 
 import java.time.LocalDate;
 
+// Datos del formulario de equipo con sus validaciones.
+//
+// CHECKLIST DE DEPURACIÓN
+// - La validación no hace nada: en el controlador falta @Valid.
+// - Un campo llega null: el name del input (th:field) tiene que llamarse igual que el atributo.
+// - La fecha da error al enviarla: hace falta @DateTimeFormat para leer el formato del input date.
 @Getter
 @Setter
 @NoArgsConstructor
 public class EquipoFormulario {
-
     @NotBlank(message = "Escribe el nombre del equipo.")
     @Size(max = 80, message = "Máximo 80 caracteres.")
     private String nombre;

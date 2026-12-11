@@ -16,10 +16,19 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
+// Lógica de los jugadores. Por defecto todo es de solo lectura y los métodos
+// que guardan o borran llevan su propio @Transactional.
+//
+// CHECKLIST DE DEPURACIÓN
+// - LazyInitializationException: se está usando una relación LAZY fuera del servicio
+//   (open-in-view=false); hay que sacar el dato aquí dentro o usar un DTO.
+// - Los cambios no se guardan: el método que escribe tiene que tener @Transactional (sin readOnly).
+// - Sale la página blanca de error en vez de la del 404: lanzar RecursoNoEncontradoException.
+// - Al editar no cambia nada: el jugador se coge con findById y se cambian sus campos,
+//   no hace falta save porque Hibernate guarda los cambios al acabar la transacción.
 @Service
 @Transactional(readOnly = true)
 public class JugadorServicio {
-
     private final JugadorRepositorio jugadorRepositorio;
     private final EquipoRepositorio equipoRepositorio;
 
@@ -29,13 +38,15 @@ public class JugadorServicio {
         this.equipoRepositorio = equipoRepositorio;
     }
 
-    // Listado paginado con filtros. Un texto vacío se convierte en null para que no filtre.
+    // Busca jugadores con los filtros y la página que toque. Si el texto viene vacío
+    // lo paso a null para que la consulta no filtre por nombre.
     public Page<JugadorListadoDto> buscarPaginado(String texto, Long equipoId, Posicion posicion,
                                                   EstadoMercado estado, Pageable pageable) {
         String textoLimpio = (texto == null || texto.isBlank()) ? null : texto.trim();
         return jugadorRepositorio.buscarConFiltros(textoLimpio, equipoId, posicion, estado, pageable);
     }
 
+    // Crea un jugador con los datos del formulario
     @Transactional
     public Jugador crear(JugadorFormulario formulario) {
         Jugador jugador = new Jugador();
@@ -43,20 +54,21 @@ public class JugadorServicio {
         return jugadorRepositorio.save(jugador);
     }
 
+    // Borra un jugador (404 si no existe)
     @Transactional
     public void eliminar(Long id) {
         jugadorRepositorio.delete(buscarJugador(id));
     }
 
-    // Busca un jugador por id o lanza 404 si no existe. Lo usan varios métodos.
+    // Busca un jugador por id y si no existe lanza el 404
     private Jugador buscarJugador(Long id) {
         return jugadorRepositorio.findById(id)
                 .orElseThrow(() -> new RecursoNoEncontradoException(
                         "No existe ningún jugador con id " + id + "."));
     }
 
-    // Copia los datos del formulario a la entidad.
-    // Si no hay equipoId, el jugador queda sin equipo (agente libre).
+    // Pasa los datos del formulario al jugador. Si viene equipoId busco el equipo,
+    // y si no, el jugador queda sin equipo.
     private void aplicarFormulario(Jugador jugador, JugadorFormulario formulario) {
         Equipo equipo = null;
         if (formulario.getEquipoId() != null) {
@@ -76,8 +88,7 @@ public class JugadorServicio {
         jugador.setEquipo(equipo);
     }
 
-    // Carga un jugador y copia sus datos al formulario para editarlo.
-    // El equipo es LAZY: se lee aquí dentro, con la transacción abierta.
+    // Saca los datos del jugador en un formulario para rellenar la página de editar
     public JugadorFormulario obtenerParaEditar(Long id) {
         Jugador jugador = buscarJugador(id);
 
@@ -95,14 +106,14 @@ public class JugadorServicio {
         return formulario;
     }
 
-    // No hace falta save(): Hibernate guarda los cambios al terminar el método (dirty checking).
+    // Actualiza el jugador con lo que llega del formulario (se guarda solo al acabar)
     @Transactional
     public void actualizar(Long id, JugadorFormulario formulario) {
         Jugador jugador = buscarJugador(id);
         aplicarFormulario(jugador, formulario);
     }
 
-    // Acción rápida de cambio de estado: deja al jugador sin equipo y como agente libre.
+    // Quita el equipo al jugador y lo pone como agente libre
     @Transactional
     public void liberar(Long id) {
         Jugador jugador = buscarJugador(id);
@@ -110,7 +121,7 @@ public class JugadorServicio {
         jugador.setEstadoMercado(EstadoMercado.AGENTE_LIBRE);
     }
 
-    @Transactional(readOnly = true)
+    // Todos los jugadores ordenados por nombre para elegirlos al crear una plantilla
     public List<JugadorListadoDto> listarParaSelector() {
         return jugadorRepositorio.listarParaSelector();
     }

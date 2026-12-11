@@ -5,7 +5,6 @@
 <header th:replace="~{fragments/layout :: cabecera('jugadores')}"></header>
 
 <main>
-    <!-- La misma plantilla sirve para crear (jugadorId == null) y para editar -->
     <section class="cabecera-pantalla">
         <div>
             <p class="migas"><a th:href="@{/jugadores}">Jugadores</a> / <span
@@ -15,7 +14,9 @@
         </div>
     </section>
 
-    <!-- th:object enlaza el formulario con el DTO; th:field rellena cada campo y conserva lo escrito si hay errores -->
+    <!-- El mismo formulario sirve para crear y para editar: si jugadorId es null es alta.
+         th:object enlaza con el formulario del controlador y th:field rellena cada campo
+         y guarda lo escrito si vuelve con errores -->
     <form class="seccion formulario"
           th:action="${jugadorId == null} ? @{/jugadores} : @{/jugadores/{id}/editar(id=${jugadorId})}"
           th:object="${formulario}" method="post" novalidate>
@@ -82,7 +83,6 @@
                 <span class="error-campo" th:if="${#fields.hasErrors('valor')}" th:errors="*{valor}"></span>
             </div>
 
-            <!-- Los <select> se cargan desde la base de datos y los enums (cargarOpciones en el controlador) -->
             <div class="campo">
                 <label for="equipoId">Equipo</label>
                 <select id="equipoId" th:field="*{equipoId}">
@@ -102,7 +102,7 @@
             </div>
         </div>
 
-        <!-- Errores de las reglas con @AssertTrue (el nombre es el del método sin "is") -->
+        <!-- Errores de los @AssertTrue (van con el nombre del método sin "is") -->
         <p class="error-campo" th:if="${#fields.hasErrors('potencialValido')}" th:errors="*{potencialValido}"></p>
         <p class="error-campo" th:if="${#fields.hasErrors('estadoCoherente')}" th:errors="*{estadoCoherente}"></p>
 

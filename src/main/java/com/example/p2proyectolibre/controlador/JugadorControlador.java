@@ -17,9 +17,19 @@ import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+// Controlador de jugadores: listado con filtros, alta, edición, liberar y borrar.
+// Solo llama a los servicios, nunca a los repositorios.
+//
+// CHECKLIST DE DEPURACIÓN
+// - Whitelabel 404: la ruta del enlace o del form no coincide con la del @GetMapping o @PostMapping.
+// - Template not found: el return tiene que coincidir con la carpeta y el nombre en templates.
+// - No salen los errores del formulario: falta @Valid o el BindingResult no va justo después del formulario.
+// - El formulario no se rellena: el @ModelAttribute tiene que llamarse "formulario" igual que en th:object.
+// - Al volver con errores un select sale vacío: hay que volver a cargar las opciones en el POST.
+// - Al recargar se repite la acción: después de un POST siempre redirect.
+// - Al liberar se pierden los filtros: mirar los input hidden del form y los addAttribute del redirect.
 @Controller
 public class JugadorControlador {
-
     private final JugadorServicio jugadorServicio;
     private final EquipoServicio equipoServicio;
 
@@ -28,15 +38,15 @@ public class JugadorControlador {
         this.equipoServicio = equipoServicio;
     }
 
-    // La raíz de la web lleva al listado de jugadores.
+    // Si entras en la raíz te manda al listado de jugadores
     @GetMapping("/")
     public String inicio() {
         return "redirect:/jugadores";
     }
 
-    // Listado paginado, ordenable y con filtros.
-    // Spring construye el Pageable a partir de ?page=0&size=10&sort=media,desc.
-    // Si no llegan en la URL, usa los valores de @PageableDefault.
+    // Listado de jugadores paginado, ordenado y con filtros. El Pageable lo monta Spring
+    // con ?page=&size=&sort= y si no vienen usa los de @PageableDefault.
+    // Los parámetros creado, actualizado y eliminado son para enseñar el mensaje de éxito.
     @GetMapping("/jugadores")
     public String listar(
             @RequestParam(name = "texto", required = false) String texto,
@@ -48,34 +58,29 @@ public class JugadorControlador {
             @RequestParam(name = "eliminado", defaultValue = "false") boolean eliminado,
             @PageableDefault(size = 10, sort = "media", direction = Sort.Direction.DESC) Pageable pageable,
             Model model) {
-
         Page<JugadorListadoDto> pagina = jugadorServicio.buscarPaginado(texto, equipoId, posicion, estado, pageable);
 
-        // Orden activo, para marcar la columna en la tabla y conservarlo en los enlaces de página.
+        // Saco el orden que hay puesto para marcar la columna y no perderlo al cambiar de página
         Sort.Order orden = pageable.getSort().stream()
                 .findFirst()
                 .orElse(Sort.Order.desc("media"));
 
-        // Datos de la tabla.
         model.addAttribute("pagina", pagina);
 
-        // Opciones de los <select> del filtro.
         model.addAttribute("equipos", equipoServicio.listarParaSelector());
         model.addAttribute("posiciones", Posicion.values());
         model.addAttribute("estados", EstadoMercado.values());
 
-        // Filtros actuales, para dejarlos marcados y conservarlos en los enlaces.
+        // Los filtros vuelven a la vista para que se queden marcados
         model.addAttribute("texto", texto);
         model.addAttribute("equipoId", equipoId);
         model.addAttribute("posicion", posicion);
         model.addAttribute("estado", estado);
 
-        // Ordenación actual.
         model.addAttribute("sortProp", orden.getProperty());
         model.addAttribute("sortDir", orden.getDirection().name().toLowerCase());
         model.addAttribute("sortParam", orden.getProperty() + "," + orden.getDirection().name().toLowerCase());
 
-        // Mensaje después de crear, editar o borrar (patrón POST/Redirect/GET).
         if (creado) {
             model.addAttribute("mensajeExito", "Jugador creado correctamente.");
         } else if (actualizado) {
@@ -87,6 +92,7 @@ public class JugadorControlador {
         return "jugadores/lista";
     }
 
+    // Enseña el formulario vacío para crear un jugador
     @GetMapping("/jugadores/nuevo")
     public String nuevoJugador(Model model) {
         model.addAttribute("formulario", new JugadorFormulario());
@@ -94,6 +100,8 @@ public class JugadorControlador {
         return "jugadores/formulario";
     }
 
+    // Guarda el jugador nuevo. Si hay errores de validación vuelve al formulario
+    // con lo que había escrito, y si va bien redirige al listado con el mensaje.
     @PostMapping("/jugadores")
     public String crear(@Valid @ModelAttribute("formulario") JugadorFormulario formulario, BindingResult resultado, Model model) {
         if (resultado.hasErrors()) {
@@ -104,16 +112,16 @@ public class JugadorControlador {
         return "redirect:/jugadores?creado=true";
     }
 
-    // Opciones de los <select> del formulario. Se usa al mostrarlo
-// y al devolverlo con errores de validación.
+    // Carga lo que necesitan los select del formulario (equipos, posiciones y estados).
+    // jugadorId es null si es alta y tiene el id si es edición, así la vista sabe cuál es.
     private void cargarOpciones(Model model, Long jugadorId) {
         model.addAttribute("equipos", equipoServicio.listarParaSelector());
         model.addAttribute("posiciones", Posicion.values());
         model.addAttribute("estados", EstadoMercado.values());
-        // null = alta; con valor = edición de ese jugador.
         model.addAttribute("jugadorId", jugadorId);
     }
 
+    // Enseña el formulario de edición relleno con los datos del jugador (404 si no existe)
     @GetMapping("/jugadores/{id}/editar")
     public String editarJugador(@PathVariable Long id, Model model) {
         JugadorFormulario formulario = jugadorServicio.obtenerParaEditar(id);
@@ -122,8 +130,9 @@ public class JugadorControlador {
         return "jugadores/formulario";
     }
 
+    // Guarda los cambios del jugador. Igual que crear: si hay errores vuelve al formulario
     @PostMapping("/jugadores/{id}/editar")
-    public String editar(@Valid @ModelAttribute("formulario") JugadorFormulario formulario, BindingResult resultado, @PathVariable Long id, Model model){
+    public String editar(@Valid @ModelAttribute("formulario") JugadorFormulario formulario, BindingResult resultado, @PathVariable Long id, Model model) {
         if (resultado.hasErrors()) {
             cargarOpciones(model, id);
             return "jugadores/formulario";
@@ -132,12 +141,12 @@ public class JugadorControlador {
         return "redirect:/jugadores?actualizado=true";
     }
 
+    // Deja al jugador sin equipo y como agente libre. Recibe la página, el orden y los filtros
+    // para volver al listado tal y como estaba.
     @PostMapping("/jugadores/{id}/liberar")
     public String liberarJugador(@PathVariable Long id, @RequestParam(name = "page", defaultValue = "0") int page, @RequestParam(name = "sort", required = false) String sort, @RequestParam(name = "texto", required = false) String texto, @RequestParam(name = "equipoId", required = false) Long equipoId, @RequestParam(name = "posicion", required = false) Posicion posicion, @RequestParam(name = "estado", required = false) EstadoMercado estado, RedirectAttributes redirect) {
         jugadorServicio.liberar(id);
 
-        // Vuelve a la misma página, con el mismo orden y los mismos filtros.
-        // RedirectAttributes añade cada valor a la URL de la redirección y lo escapa.
         redirect.addAttribute("page", page);
         if (sort != null) redirect.addAttribute("sort", sort);
         if (texto != null && !texto.isBlank()) redirect.addAttribute("texto", texto);
@@ -147,6 +156,7 @@ public class JugadorControlador {
         return "redirect:/jugadores";
     }
 
+    // Borra el jugador (también se quita de las plantillas en las que esté)
     @PostMapping("/jugadores/{id}/eliminar")
     public String eliminarJugador(@PathVariable Long id) {
         jugadorServicio.eliminar(id);
