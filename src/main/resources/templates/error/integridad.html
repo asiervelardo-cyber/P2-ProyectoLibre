@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>No se puede completar · Once Ideal</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet"
+          href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Lexend:wght@600;700&display=swap">
+    <link rel="stylesheet" th:href="@{/css/once-ideal.css}">
+</head>
+<!-- Sin menú ni pie a propósito: así se ve claramente que es un error y no otra sección -->
+<body class="cuerpo-error">
+<!-- Se muestra cuando el @ControllerAdvice captura DataIntegrityViolationException (status 409).
+     Caso típico: borrar un equipo que todavía tiene jugadores (la clave foránea lo impide). -->
+<main class="main-error">
+    <section class="seccion pagina-error">
+        <p class="codigo-error">409</p>
+        <h1>No se puede completar la operación</h1>
+        <!-- th:text escapa el texto: nunca th:utext -->
+        <p class="descripcion"
+           th:text="${mensaje} ?: 'La operación entra en conflicto con otros datos guardados.'">
+            No se puede borrar porque hay datos que dependen de él.
+        </p>
+        <p class="ayuda">Si es un equipo, quita o libera antes a sus jugadores y vuelve a intentarlo.</p>
+
+        <!-- El detalle técnico queda plegado: útil para depurar, sin molestar al usuario -->
+        <details class="detalle-tecnico" th:if="${detalleTecnico != null}">
+            <summary>Detalle técnico</summary>
+            <pre th:text="${detalleTecnico}">could not execute statement; constraint fk_jugador_equipo</pre>
+        </details>
+
+        <div class="acciones">
+            <a class="btn btn-principal" th:href="@{/equipos}">Volver a equipos</a>
+            <a class="btn btn-secundario" th:href="@{/jugadores}">Ir a jugadores</a>
+        </div>
+    </section>
+</main>
+
+</body>
+</html>

@@ -111,7 +111,7 @@ public class JugadorServicio {
     }
 
     @Transactional(readOnly = true)
-    public List<Jugador> listarParaSelector() {
-        return jugadorRepositorio.findAllByOrderByNombreAsc();
+    public List<JugadorListadoDto> listarParaSelector() {
+        return jugadorRepositorio.listarParaSelector();
     }
 }

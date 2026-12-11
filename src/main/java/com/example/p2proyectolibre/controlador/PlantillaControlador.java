@@ -1,7 +1,10 @@
 package com.example.p2proyectolibre.controlador;
 
 import com.example.p2proyectolibre.dto.PlantillaFormulario;
+import com.example.p2proyectolibre.modelo.EstadoMercado;
 import com.example.p2proyectolibre.modelo.Formacion;
+import com.example.p2proyectolibre.modelo.Posicion;
+import com.example.p2proyectolibre.servicio.EquipoServicio;
 import com.example.p2proyectolibre.servicio.JugadorServicio;
 import com.example.p2proyectolibre.servicio.PlantillaServicio;
 import jakarta.validation.Valid;
@@ -14,10 +17,12 @@ import org.springframework.web.bind.annotation.*;
 public class PlantillaControlador {
     private final PlantillaServicio plantillaServicio;
     private final JugadorServicio jugadorServicio;
+    private final EquipoServicio equipoServicio;
 
-    public PlantillaControlador(PlantillaServicio plantillaServicio, JugadorServicio jugadorServicio) {
+    public PlantillaControlador(PlantillaServicio plantillaServicio, JugadorServicio jugadorServicio, EquipoServicio equipoServicio) {
         this.plantillaServicio = plantillaServicio;
         this.jugadorServicio = jugadorServicio;
+        this.equipoServicio = equipoServicio;
     }
 
     @GetMapping("/plantillas")
@@ -63,5 +68,8 @@ public class PlantillaControlador {
     private void cargarOpciones(Model model) {
         model.addAttribute("formaciones", Formacion.values());
         model.addAttribute("jugadores", jugadorServicio.listarParaSelector());
+        model.addAttribute("equipos", equipoServicio.listarParaSelector());
+        model.addAttribute("posiciones", Posicion.values());
+        model.addAttribute("estados", EstadoMercado.values());
     }
 }

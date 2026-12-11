@@ -14,7 +14,7 @@
     </section>
 
     <!-- th:object enlaza el formulario con el DTO; th:field rellena cada campo y conserva lo escrito si hay errores -->
-    <form class="seccion formulario" th:action="@{/plantillas}" th:object="${formulario}" method="post" novalidate>
+    <form class="seccion formulario formulario-plantilla" th:action="@{/plantillas}" th:object="${formulario}" method="post" novalidate>
 
         <!-- Aviso general si hay algún error -->
         <div class="aviso aviso-error" th:if="${#fields.hasErrors('*')}">
@@ -39,20 +39,81 @@
             </div>
 
             <!-- Jugadores: una casilla por jugador. th:field sobre una lista (jugadorIds)
-                 marca las casillas que ya estaban elegidas si el formulario vuelve con errores.
-                 Solo se usan campos simples del jugador (equipo es LAZY). -->
+                 marca las casillas que ya estaban elegidas si el formulario vuelve con errores. -->
             <fieldset class="campo campo-ancho grupo-casillas">
                 <legend class="etiqueta">Jugadores</legend>
                 <p class="ayuda">Puedes dejarla vacía y añadir jugadores más tarde.</p>
-                <div class="lista-casillas">
-                    <label class="casilla" th:each="j : ${jugadores}">
+
+                <!-- Buscador y filtros. No es un formulario aparte (no se puede meter un form dentro de otro):
+                     sus campos no tienen name, así que no se envían al crear la plantilla.
+                     Filtran la lista en el navegador con JavaScript y no pierden las casillas marcadas. -->
+                <div class="buscador buscador-casillas">
+                    <div class="campo">
+                        <label for="filtroTexto">Buscar jugador</label>
+                        <input id="filtroTexto" type="search" placeholder="Nombre del jugador">
+                    </div>
+
+                    <details class="desplegable-filtros" id="desplegableFiltros">
+                        <summary class="filtros-resumen">
+                            <span>Filtros</span>
+                            <span class="chip seleccionado" id="chipFiltros" hidden>Aplicados</span>
+                        </summary>
+
+                        <div class="filtros-campos">
+                            <div class="campo">
+                                <label for="filtroEquipo">Equipo</label>
+                                <select id="filtroEquipo">
+                                    <option value="">Todos los equipos</option>
+                                    <option value="sin">Sin equipo</option>
+                                    <option th:each="equipo : ${equipos}" th:value="${equipo.id}"
+                                            th:text="${equipo.nombre}">Real Madrid</option>
+                                </select>
+                            </div>
+
+                            <div class="campo">
+                                <label for="filtroPosicion">Posición</label>
+                                <select id="filtroPosicion">
+                                    <option value="">Todas las posiciones</option>
+                                    <option th:each="po : ${posiciones}" th:value="${po}"
+                                            th:text="${po.etiqueta}">Portero</option>
+                                </select>
+                            </div>
+
+                            <div class="campo">
+                                <label for="filtroEstado">Estado de mercado</label>
+                                <select id="filtroEstado">
+                                    <option value="">Todos los estados</option>
+                                    <option th:each="es : ${estados}" th:value="${es}"
+                                            th:text="${es.etiqueta}">Agente libre</option>
+                                </select>
+                            </div>
+
+                            <div class="campo">
+                                <button type="button" class="btn btn-fantasma" id="quitarFiltros">Quitar filtros</button>
+                            </div>
+                        </div>
+                    </details>
+                </div>
+
+                <p class="resumen-resultados">
+                    <span id="contadorVisibles" th:text="${jugadores.size()} + ' jugadores'">68 jugadores</span>
+                    · <span id="contadorElegidos">0 elegidos</span>
+                </p>
+
+                <!-- Los data-* guardan equipo, posición y estado de cada jugador para poder filtrar -->
+                <div class="lista-casillas" id="listaCasillas">
+                    <label class="casilla" th:each="j : ${jugadores}"
+                           th:attr="data-nombre=${j.nombre},data-equipo=${j.equipoId != null ? j.equipoId : 'sin'},data-posicion=${j.posicion},data-estado=${j.estadoMercado}">
                         <input type="checkbox" th:field="*{jugadorIds}" th:value="${j.id}">
                         <span th:replace="~{fragments/layout :: media(${j.media})}"></span>
                         <span class="casilla-texto">
                             <span class="nombre-jugador" th:text="${j.nombre}">Kylian Mbappé</span>
-                            <span class="texto-secundario" th:text="${j.posicion.etiqueta}">Delantero</span>
+                            <span class="texto-secundario"
+                                  th:text="${j.posicion.etiqueta} + ' · ' + (${j.equipoNombre != null} ? ${j.equipoNombre} : 'Sin equipo')">
+                                Delantero · Real Madrid</span>
                         </span>
                     </label>
+                    <p class="vacio sin-coincidencias" id="sinCoincidencias" hidden>Ningún jugador coincide con la búsqueda.</p>
                 </div>
                 <span class="error-campo" th:if="${#fields.hasErrors('jugadorIds')}" th:errors="*{jugadorIds}"></span>
             </fieldset>
@@ -66,5 +127,58 @@
 </main>
 
 <footer th:replace="~{fragments/layout :: pie}"></footer>
+
+<!-- Filtro de la lista de jugadores en el navegador.
+     Solo oculta casillas: las marcadas se envían igual aunque estén ocultas. -->
+<script>
+    (function () {
+        const texto = document.getElementById('filtroTexto');
+        const equipo = document.getElementById('filtroEquipo');
+        const posicion = document.getElementById('filtroPosicion');
+        const estado = document.getElementById('filtroEstado');
+        const casillas = Array.from(document.querySelectorAll('#listaCasillas .casilla'));
+        const contadorVisibles = document.getElementById('contadorVisibles');
+        const contadorElegidos = document.getElementById('contadorElegidos');
+        const sinCoincidencias = document.getElementById('sinCoincidencias');
+        const chipFiltros = document.getElementById('chipFiltros');
+
+        // Quita tildes y mayúsculas para que "mbappe" encuentre "Mbappé"
+        const normalizar = t => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+
+        function filtrar() {
+            const busqueda = normalizar(texto.value.trim());
+            let visibles = 0;
+            casillas.forEach(c => {
+                const coincide =
+                    normalizar(c.dataset.nombre).includes(busqueda) &&
+                    (!equipo.value || c.dataset.equipo === equipo.value) &&
+                    (!posicion.value || c.dataset.posicion === posicion.value) &&
+                    (!estado.value || c.dataset.estado === estado.value);
+                c.hidden = !coincide;
+                if (coincide) visibles++;
+            });
+            contadorVisibles.textContent = visibles + (visibles === 1 ? ' jugador' : ' jugadores');
+            sinCoincidencias.hidden = visibles > 0;
+            chipFiltros.hidden = !(equipo.value || posicion.value || estado.value);
+        }
+
+        function contarElegidos() {
+            const n = casillas.filter(c => c.querySelector('input').checked).length;
+            contadorElegidos.textContent = n + (n === 1 ? ' elegido' : ' elegidos');
+        }
+
+        // Enter en el buscador no debe enviar el formulario de la plantilla
+        texto.addEventListener('keydown', e => { if (e.key === 'Enter') e.preventDefault(); });
+        texto.addEventListener('input', filtrar);
+        [equipo, posicion, estado].forEach(s => s.addEventListener('change', filtrar));
+        document.getElementById('quitarFiltros').addEventListener('click', () => {
+            equipo.value = posicion.value = estado.value = '';
+            filtrar();
+        });
+        document.getElementById('listaCasillas').addEventListener('change', contarElegidos);
+
+        contarElegidos();
+    })();
+</script>
 </body>
 </html>

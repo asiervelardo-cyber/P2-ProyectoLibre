@@ -43,5 +43,8 @@ public interface JugadorRepositorio extends JpaRepository<Jugador, Long> {
 			@Param("estado") EstadoMercado estado,
 			Pageable pageable);
 
-	List<Jugador> findAllByOrderByNombreAsc();
+	@Query("SELECT new com.example.p2proyectolibre.dto.JugadorListadoDto(" +
+			"j.id, j.nombre, j.media, j.posicion, j.potencial, j.edad, j.valor, j.estadoMercado, e.id, e.nombre) " +
+			"FROM Jugador j LEFT JOIN j.equipo e ORDER BY j.nombre")
+	List<JugadorListadoDto> listarParaSelector();
 }
