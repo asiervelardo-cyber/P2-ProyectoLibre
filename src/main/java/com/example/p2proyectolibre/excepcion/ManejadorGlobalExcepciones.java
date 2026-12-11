@@ -8,7 +8,6 @@ import org.springframework.web.servlet.ModelAndView;
 
 @ControllerAdvice
 public class ManejadorGlobalExcepciones {
-
     @ExceptionHandler(RecursoNoEncontradoException.class)
     public ModelAndView manejarNoEncontrado(RecursoNoEncontradoException ex) {
         ModelAndView mav = new ModelAndView("error/404");

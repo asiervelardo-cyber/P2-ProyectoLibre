@@ -19,7 +19,6 @@ import java.util.List;
 @Service
 @Transactional(readOnly = true)
 public class JugadorServicio {
-
     private final JugadorRepositorio jugadorRepositorio;
     private final EquipoRepositorio equipoRepositorio;
 
@@ -29,7 +28,6 @@ public class JugadorServicio {
         this.equipoRepositorio = equipoRepositorio;
     }
 
-    // Listado paginado con filtros. Un texto vacío se convierte en null para que no filtre.
     public Page<JugadorListadoDto> buscarPaginado(String texto, Long equipoId, Posicion posicion,
                                                   EstadoMercado estado, Pageable pageable) {
         String textoLimpio = (texto == null || texto.isBlank()) ? null : texto.trim();
@@ -48,15 +46,12 @@ public class JugadorServicio {
         jugadorRepositorio.delete(buscarJugador(id));
     }
 
-    // Busca un jugador por id o lanza 404 si no existe. Lo usan varios métodos.
     private Jugador buscarJugador(Long id) {
         return jugadorRepositorio.findById(id)
                 .orElseThrow(() -> new RecursoNoEncontradoException(
                         "No existe ningún jugador con id " + id + "."));
     }
 
-    // Copia los datos del formulario a la entidad.
-    // Si no hay equipoId, el jugador queda sin equipo (agente libre).
     private void aplicarFormulario(Jugador jugador, JugadorFormulario formulario) {
         Equipo equipo = null;
         if (formulario.getEquipoId() != null) {
@@ -76,8 +71,6 @@ public class JugadorServicio {
         jugador.setEquipo(equipo);
     }
 
-    // Carga un jugador y copia sus datos al formulario para editarlo.
-    // El equipo es LAZY: se lee aquí dentro, con la transacción abierta.
     public JugadorFormulario obtenerParaEditar(Long id) {
         Jugador jugador = buscarJugador(id);
 
@@ -95,14 +88,12 @@ public class JugadorServicio {
         return formulario;
     }
 
-    // No hace falta save(): Hibernate guarda los cambios al terminar el método (dirty checking).
     @Transactional
     public void actualizar(Long id, JugadorFormulario formulario) {
         Jugador jugador = buscarJugador(id);
         aplicarFormulario(jugador, formulario);
     }
 
-    // Acción rápida de cambio de estado: deja al jugador sin equipo y como agente libre.
     @Transactional
     public void liberar(Long id) {
         Jugador jugador = buscarJugador(id);
@@ -110,7 +101,6 @@ public class JugadorServicio {
         jugador.setEstadoMercado(EstadoMercado.AGENTE_LIBRE);
     }
 
-    @Transactional(readOnly = true)
     public List<JugadorListadoDto> listarParaSelector() {
         return jugadorRepositorio.listarParaSelector();
     }

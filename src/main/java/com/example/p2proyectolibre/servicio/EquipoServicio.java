@@ -13,19 +13,16 @@ import java.util.List;
 @Service
 @Transactional(readOnly = true)
 public class EquipoServicio {
-
     private final EquipoRepositorio equipoRepositorio;
 
     public EquipoServicio(EquipoRepositorio equipoRepositorio) {
         this.equipoRepositorio = equipoRepositorio;
     }
 
-    // Para el <select> de equipos del formulario y del filtro de jugadores.
     public List<Equipo> listarParaSelector() {
         return equipoRepositorio.findAllByOrderByNombreAsc();
     }
 
-    // Para la página de equipos: cada uno con su número de jugadores y valor total.
     public List<EquipoListadoDto> listarConTotales() {
         return equipoRepositorio.listarConTotales();
     }
@@ -44,19 +41,15 @@ public class EquipoServicio {
         return equipoRepositorio.save(equipo);
     }
 
-    // Si el equipo tiene jugadores, la clave foránea rechaza el DELETE
-    // y salta DataIntegrityViolationException (409 en el @ControllerAdvice).
     @Transactional
     public void eliminar(Long id) {
         Equipo equipo = equipoRepositorio.findById(id)
                 .orElseThrow(() -> new RecursoNoEncontradoException(
                         "No existe ningún equipo con id " + id + "."));
         equipoRepositorio.delete(equipo);
-        // flush() lanza el DELETE ahora, para que el error salte dentro de este método.
         equipoRepositorio.flush();
     }
 
-    // Copia los datos del formulario a la entidad.
     private void aplicarFormulario(Equipo equipo, EquipoFormulario formulario) {
         equipo.setNombre(formulario.getNombre().trim());
         equipo.setLiga(formulario.getLiga().trim());

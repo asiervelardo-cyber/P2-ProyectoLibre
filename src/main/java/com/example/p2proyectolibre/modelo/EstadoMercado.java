@@ -9,5 +9,5 @@ public enum EstadoMercado {
 
     EstadoMercado(String etiqueta) { this.etiqueta = etiqueta; }
 
-    public String getEtiqueta() { return etiqueta;}
+    public String getEtiqueta() { return etiqueta; }
 }

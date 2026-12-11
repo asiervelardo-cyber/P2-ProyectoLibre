@@ -37,5 +37,5 @@ public enum Formacion {
 
     Formacion(String etiqueta) { this.etiqueta = etiqueta; }
 
-    public String getEtiqueta() { return etiqueta;}
+    public String getEtiqueta() { return etiqueta; }
 }

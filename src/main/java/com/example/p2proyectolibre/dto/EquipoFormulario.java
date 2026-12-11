@@ -14,7 +14,6 @@ import java.time.LocalDate;
 @Setter
 @NoArgsConstructor
 public class EquipoFormulario {
-
     @NotBlank(message = "Escribe el nombre del equipo.")
     @Size(max = 80, message = "Máximo 80 caracteres.")
     private String nombre;

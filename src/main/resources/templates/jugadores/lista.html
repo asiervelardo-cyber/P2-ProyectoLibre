@@ -5,7 +5,6 @@
 <header th:replace="~{fragments/layout :: cabecera('jugadores')}"></header>
 
 <main class="pagina-ancha">
-    <!-- Cabecera de la pantalla: título, descripción y acción principal -->
     <section class="cabecera-pantalla">
         <div>
             <h1>Jugadores</h1>
@@ -16,17 +15,12 @@
         </div>
     </section>
 
-    <!-- Aviso tras crear, editar o eliminar (POST/Redirect/GET) -->
     <div class="aviso aviso-exito" th:if="${mensajeExito != null}" th:text="${mensajeExito}">
         Jugador creado correctamente.
     </div>
 
-    <!-- Buscador y filtros en un solo formulario GET: todo viaja en la URL.
-         El nombre se ve siempre; equipo, posición y estado van en un desplegable (<details>, sin JavaScript),
-         que aparece abierto si alguno de ellos está aplicado. -->
     <form class="seccion buscador" th:action="@{/jugadores}" method="get"
           th:with="hayFiltros=${equipoId != null or posicion != null or estado != null}">
-        <!-- Conserva el orden actual al buscar -->
         <input type="hidden" name="sort" th:value="${sortParam}">
 
         <div class="fila-busqueda">
@@ -88,7 +82,6 @@
         </details>
     </form>
 
-    <!-- Resultados -->
     <section>
         <p class="resumen-resultados"
            th:text="${pagina.totalElements} + ' jugadores encontrados'">68 jugadores encontrados</p>
@@ -97,7 +90,6 @@
             <table class="tabla">
                 <thead>
                 <tr>
-                    <!-- Cabeceras ordenables: cada enlace conserva los filtros y alterna asc/desc -->
                     <th>
                         <a th:href="@{/jugadores(page=0, size=${pagina.size},
                                         sort=${'media,' + (sortProp == 'media' and sortDir == 'desc' ? 'asc' : 'desc')},
@@ -140,7 +132,6 @@
                 </tr>
                 </thead>
                 <tbody>
-                <!-- Una fila por jugador de la página actual -->
                 <tr th:each="j : ${pagina.content}">
                     <td><span th:replace="~{fragments/layout :: media(${j.media})}"></span></td>
                     <td>
@@ -163,8 +154,6 @@
                             <a class="btn btn-secundario btn-pequeno"
                                th:href="@{/jugadores/{id}/editar(id=${j.id})}">Editar</a>
 
-                            <!-- Acción rápida de cambio de estado: solo si el jugador tiene equipo.
-                                 Los campos ocultos conservan la página, el orden y los filtros. -->
                             <form th:if="${j.equipoNombre != null}"
                                   th:action="@{/jugadores/{id}/liberar(id=${j.id})}"
                                   method="post" class="form-en-linea">
@@ -177,7 +166,6 @@
                                 <button type="submit" class="btn btn-secundario btn-pequeno">Liberar</button>
                             </form>
 
-                            <!-- Borrado siempre por POST, nunca con un enlace GET -->
                             <form th:action="@{/jugadores/{id}/eliminar(id=${j.id})}"
                                   method="post" class="form-en-linea"
                                   onsubmit="return confirm('¿Eliminar este jugador? Se quitará también de sus plantillas.');">
@@ -190,13 +178,11 @@
             </table>
         </div>
 
-        <!-- Sin resultados -->
         <div class="seccion vacio" th:unless="${pagina.hasContent()}">
             <p>No hay jugadores con estos filtros.</p>
             <a th:href="@{/jugadores}">Quitar filtros</a>
         </div>
 
-        <!-- Paginación: solo si hay más de una página. Cada enlace conserva orden y filtros. -->
         <nav class="paginacion" th:if="${pagina.totalPages > 1}" aria-label="Paginación">
             <span th:text="'Página ' + ${pagina.number + 1} + ' de ' + ${pagina.totalPages}">Página 1 de 7</span>
             <div class="paginas">

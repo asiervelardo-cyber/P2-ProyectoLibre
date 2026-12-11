@@ -5,7 +5,6 @@
 <header th:replace="~{fragments/layout :: cabecera('plantillas')}"></header>
 
 <main>
-    <!-- Cabecera de la pantalla: título, descripción y acción principal -->
     <section class="cabecera-pantalla">
         <div>
             <h1>Plantillas</h1>
@@ -16,7 +15,6 @@
         </div>
     </section>
 
-    <!-- Aviso tras crear o eliminar (POST/Redirect/GET) -->
     <div class="aviso aviso-exito" th:if="${mensajeExito != null}" th:text="${mensajeExito}">
         Plantilla creada correctamente.
     </div>
@@ -37,21 +35,18 @@
             </tr>
             </thead>
             <tbody>
-            <!-- Una fila por plantilla. Los totales vienen calculados en el DTO (COUNT y SUM). -->
             <tr th:each="plantilla : ${plantillas}">
                 <td><span class="nombre-jugador" th:text="${plantilla.nombre}">Mi modo Carrera</span></td>
                 <td th:text="${plantilla.formacion.etiqueta}">4-3-3</td>
                 <td class="texto-secundario"
                     th:text="${#temporals.format(plantilla.fechaCreacion, 'dd/MM/yyyy')}">11/12/2026</td>
                 <td class="numero" th:text="${plantilla.totalJugadores}">11</td>
-                <!-- Una plantilla sin jugadores tiene valorTotal null: se muestra 0 € -->
                 <td class="numero"
                     th:text="${#numbers.formatInteger(plantilla.valorTotal != null ? plantilla.valorTotal : 0, 1, 'POINT')} + ' €'">
                     880.000.000 €
                 </td>
                 <td>
                     <div class="acciones-fila">
-                        <!-- Borrado por POST. Los jugadores no se borran: solo se quita la relación. -->
                         <form th:action="@{/plantillas/{id}/eliminar(id=${plantilla.id})}"
                               method="post" class="form-en-linea"
                               onsubmit="return confirm('¿Eliminar esta plantilla? Los jugadores no se borran.');">
@@ -64,7 +59,6 @@
         </table>
     </div>
 
-    <!-- Sin plantillas -->
     <div class="seccion vacio" th:if="${plantillas.isEmpty()}">
         <p>Todavía no hay ninguna plantilla.</p>
         <a th:href="@{/plantillas/nueva}">Crea la primera</a>

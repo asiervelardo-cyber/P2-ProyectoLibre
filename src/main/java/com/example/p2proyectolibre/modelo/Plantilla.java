@@ -14,6 +14,7 @@ import jakarta.persistence.Table;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+
 import java.time.LocalDate;
 import java.util.HashSet;
 import java.util.Set;
@@ -23,7 +24,6 @@ import java.util.Set;
 @Getter
 @Setter
 @NoArgsConstructor
-
 public class Plantilla {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

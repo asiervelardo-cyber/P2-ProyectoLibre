@@ -13,11 +13,7 @@ import org.springframework.data.repository.query.Param;
 import java.util.List;
 
 public interface JugadorRepositorio extends JpaRepository<Jugador, Long> {
-
-	// Listado paginado con filtros opcionales: si un filtro llega null, no limita.
-	// LEFT JOIN para que también salgan los agentes libres (sin equipo).
-	@Query(
-			value = """
+    @Query(value = """
             SELECT new com.example.p2proyectolibre.dto.JugadorListadoDto(
                 j.id, j.nombre, j.media, j.posicion, j.potencial, j.edad,
                 j.valor, j.estadoMercado, e.id, e.nombre)
@@ -28,7 +24,7 @@ public interface JugadorRepositorio extends JpaRepository<Jugador, Long> {
               AND (:posicion IS NULL OR j.posicion = :posicion)
               AND (:estado IS NULL OR j.estadoMercado = :estado)
             """,
-			countQuery = """
+            countQuery = """
             SELECT COUNT(j)
             FROM Jugador j
             WHERE (:texto IS NULL OR LOWER(j.nombre) LIKE LOWER(CONCAT('%', :texto, '%')))
@@ -36,15 +32,20 @@ public interface JugadorRepositorio extends JpaRepository<Jugador, Long> {
               AND (:posicion IS NULL OR j.posicion = :posicion)
               AND (:estado IS NULL OR j.estadoMercado = :estado)
             """)
-	Page<JugadorListadoDto> buscarConFiltros(
-			@Param("texto") String texto,
-			@Param("equipoId") Long equipoId,
-			@Param("posicion") Posicion posicion,
-			@Param("estado") EstadoMercado estado,
-			Pageable pageable);
+    Page<JugadorListadoDto> buscarConFiltros(
+            @Param("texto") String texto,
+            @Param("equipoId") Long equipoId,
+            @Param("posicion") Posicion posicion,
+            @Param("estado") EstadoMercado estado,
+            Pageable pageable);
 
-	@Query("SELECT new com.example.p2proyectolibre.dto.JugadorListadoDto(" +
-			"j.id, j.nombre, j.media, j.posicion, j.potencial, j.edad, j.valor, j.estadoMercado, e.id, e.nombre) " +
-			"FROM Jugador j LEFT JOIN j.equipo e ORDER BY j.nombre")
-	List<JugadorListadoDto> listarParaSelector();
+    @Query("""
+            SELECT new com.example.p2proyectolibre.dto.JugadorListadoDto(
+                j.id, j.nombre, j.media, j.posicion, j.potencial, j.edad,
+                j.valor, j.estadoMercado, e.id, e.nombre)
+            FROM Jugador j
+            LEFT JOIN j.equipo e
+            ORDER BY j.nombre
+            """)
+    List<JugadorListadoDto> listarParaSelector();
 }

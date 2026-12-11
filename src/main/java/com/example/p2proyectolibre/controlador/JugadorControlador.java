@@ -19,7 +19,6 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 @Controller
 public class JugadorControlador {
-
     private final JugadorServicio jugadorServicio;
     private final EquipoServicio equipoServicio;
 
@@ -28,15 +27,11 @@ public class JugadorControlador {
         this.equipoServicio = equipoServicio;
     }
 
-    // La raíz de la web lleva al listado de jugadores.
     @GetMapping("/")
     public String inicio() {
         return "redirect:/jugadores";
     }
 
-    // Listado paginado, ordenable y con filtros.
-    // Spring construye el Pageable a partir de ?page=0&size=10&sort=media,desc.
-    // Si no llegan en la URL, usa los valores de @PageableDefault.
     @GetMapping("/jugadores")
     public String listar(
             @RequestParam(name = "texto", required = false) String texto,
@@ -48,34 +43,27 @@ public class JugadorControlador {
             @RequestParam(name = "eliminado", defaultValue = "false") boolean eliminado,
             @PageableDefault(size = 10, sort = "media", direction = Sort.Direction.DESC) Pageable pageable,
             Model model) {
-
         Page<JugadorListadoDto> pagina = jugadorServicio.buscarPaginado(texto, equipoId, posicion, estado, pageable);
 
-        // Orden activo, para marcar la columna en la tabla y conservarlo en los enlaces de página.
         Sort.Order orden = pageable.getSort().stream()
                 .findFirst()
                 .orElse(Sort.Order.desc("media"));
 
-        // Datos de la tabla.
         model.addAttribute("pagina", pagina);
 
-        // Opciones de los <select> del filtro.
         model.addAttribute("equipos", equipoServicio.listarParaSelector());
         model.addAttribute("posiciones", Posicion.values());
         model.addAttribute("estados", EstadoMercado.values());
 
-        // Filtros actuales, para dejarlos marcados y conservarlos en los enlaces.
         model.addAttribute("texto", texto);
         model.addAttribute("equipoId", equipoId);
         model.addAttribute("posicion", posicion);
         model.addAttribute("estado", estado);
 
-        // Ordenación actual.
         model.addAttribute("sortProp", orden.getProperty());
         model.addAttribute("sortDir", orden.getDirection().name().toLowerCase());
         model.addAttribute("sortParam", orden.getProperty() + "," + orden.getDirection().name().toLowerCase());
 
-        // Mensaje después de crear, editar o borrar (patrón POST/Redirect/GET).
         if (creado) {
             model.addAttribute("mensajeExito", "Jugador creado correctamente.");
         } else if (actualizado) {
@@ -104,13 +92,10 @@ public class JugadorControlador {
         return "redirect:/jugadores?creado=true";
     }
 
-    // Opciones de los <select> del formulario. Se usa al mostrarlo
-// y al devolverlo con errores de validación.
     private void cargarOpciones(Model model, Long jugadorId) {
         model.addAttribute("equipos", equipoServicio.listarParaSelector());
         model.addAttribute("posiciones", Posicion.values());
         model.addAttribute("estados", EstadoMercado.values());
-        // null = alta; con valor = edición de ese jugador.
         model.addAttribute("jugadorId", jugadorId);
     }
 
@@ -123,7 +108,7 @@ public class JugadorControlador {
     }
 
     @PostMapping("/jugadores/{id}/editar")
-    public String editar(@Valid @ModelAttribute("formulario") JugadorFormulario formulario, BindingResult resultado, @PathVariable Long id, Model model){
+    public String editar(@Valid @ModelAttribute("formulario") JugadorFormulario formulario, BindingResult resultado, @PathVariable Long id, Model model) {
         if (resultado.hasErrors()) {
             cargarOpciones(model, id);
             return "jugadores/formulario";
@@ -136,8 +121,6 @@ public class JugadorControlador {
     public String liberarJugador(@PathVariable Long id, @RequestParam(name = "page", defaultValue = "0") int page, @RequestParam(name = "sort", required = false) String sort, @RequestParam(name = "texto", required = false) String texto, @RequestParam(name = "equipoId", required = false) Long equipoId, @RequestParam(name = "posicion", required = false) Posicion posicion, @RequestParam(name = "estado", required = false) EstadoMercado estado, RedirectAttributes redirect) {
         jugadorServicio.liberar(id);
 
-        // Vuelve a la misma página, con el mismo orden y los mismos filtros.
-        // RedirectAttributes añade cada valor a la URL de la redirección y lo escapa.
         redirect.addAttribute("page", page);
         if (sort != null) redirect.addAttribute("sort", sort);
         if (texto != null && !texto.isBlank()) redirect.addAttribute("texto", texto);

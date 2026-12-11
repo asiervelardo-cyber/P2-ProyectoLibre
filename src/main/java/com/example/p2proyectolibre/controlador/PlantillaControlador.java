@@ -50,7 +50,6 @@ public class PlantillaControlador {
     public String crear(@Valid @ModelAttribute("formulario") PlantillaFormulario formulario,
                         BindingResult resultado, Model model) {
         if (resultado.hasErrors()) {
-            // Se vuelve al formulario con lo escrito, los errores y las opciones de los selects
             cargarOpciones(model);
             return "plantillas/formulario";
         }
@@ -64,7 +63,6 @@ public class PlantillaControlador {
         return "redirect:/plantillas?eliminado=true";
     }
 
-    // Datos para los selects del formulario: formaciones y jugadores
     private void cargarOpciones(Model model) {
         model.addAttribute("formaciones", Formacion.values());
         model.addAttribute("jugadores", jugadorServicio.listarParaSelector());

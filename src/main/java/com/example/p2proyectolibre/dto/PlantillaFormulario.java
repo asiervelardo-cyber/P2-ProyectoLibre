@@ -11,15 +11,10 @@ import lombok.Setter;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * DTO de entrada del formulario de plantillas.
- * La fecha de creación no viene del formulario: la pone el servicio.
- */
 @Getter
 @Setter
 @NoArgsConstructor
 public class PlantillaFormulario {
-
     @NotBlank(message = "Escribe el nombre de la plantilla.")
     @Size(max = 80, message = "Máximo 80 caracteres.")
     private String nombre;
@@ -27,6 +22,5 @@ public class PlantillaFormulario {
     @NotNull(message = "Elige una formación.")
     private Formacion formacion;
 
-    // Ids de los jugadores marcados en el formulario (relación N:M).
     private List<Long> jugadorIds = new ArrayList<>();
 }

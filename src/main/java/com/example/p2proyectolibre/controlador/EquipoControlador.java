@@ -22,7 +22,6 @@ public class EquipoControlador {
                                Model model) {
         model.addAttribute("equipos", equipoServicio.listarConTotales());
 
-        // Mensaje después de crear o borrar (patrón POST/Redirect/GET).
         if (creado) {
             model.addAttribute("mensajeExito", "Equipo creado correctamente.");
         } else if (eliminado) {
@@ -44,7 +43,6 @@ public class EquipoControlador {
             resultado.rejectValue("nombre", "nombre.duplicado", "El nombre existe en el sistema");
         }
         if (resultado.hasErrors()) {
-            // Se vuelve al formulario con lo escrito y los errores
             return "equipos/formulario";
         }
         equipoServicio.crear(formulario);

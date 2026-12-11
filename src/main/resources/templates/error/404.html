@@ -10,11 +10,7 @@
           href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Lexend:wght@600;700&display=swap">
     <link rel="stylesheet" th:href="@{/css/once-ideal.css}">
 </head>
-<!-- Sin menú ni pie a propósito: así se ve claramente que es un error y no otra sección -->
 <body class="cuerpo-error">
-<!-- Se muestra cuando el @ControllerAdvice captura RecursoNoEncontradoException (status 404).
-     Spring Boot también usa esta vista para una URL que no existe; entonces no llega "mensaje"
-     y se enseña el texto por defecto (operador ?:). -->
 <main class="main-error">
     <section class="seccion pagina-error">
         <p class="codigo-error">404</p>
