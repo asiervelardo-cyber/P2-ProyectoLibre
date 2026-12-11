@@ -10,6 +10,8 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
+import java.util.List;
+
 public interface JugadorRepositorio extends JpaRepository<Jugador, Long> {
 
 	// Listado paginado con filtros opcionales: si un filtro llega null, no limita.
@@ -40,4 +42,6 @@ public interface JugadorRepositorio extends JpaRepository<Jugador, Long> {
 			@Param("posicion") Posicion posicion,
 			@Param("estado") EstadoMercado estado,
 			Pageable pageable);
+
+	List<Jugador> findAllByOrderByNombreAsc();
 }

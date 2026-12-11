@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Nuevo equipo')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: cabecera('equipos')}"></header>
+
+<main>
+    <section class="cabecera-pantalla">
+        <div>
+            <p class="migas"><a th:href="@{/equipos}">Equipos</a> / <span>Nuevo equipo</span></p>
+            <h1>Nuevo equipo</h1>
+            <p class="descripcion">Los campos marcados con * son obligatorios.</p>
+        </div>
+    </section>
+
+    <!-- th:object enlaza el formulario con el DTO; th:field rellena cada campo y conserva lo escrito si hay errores -->
+    <form class="seccion formulario" th:action="@{/equipos}" th:object="${formulario}" method="post" novalidate>
+
+        <!-- Aviso general si hay algún error -->
+        <div class="aviso aviso-error" th:if="${#fields.hasErrors('*')}">
+            Revisa los campos marcados en rojo e inténtalo de nuevo.
+        </div>
+
+        <div class="rejilla-formulario">
+            <div class="campo campo-ancho">
+                <label for="nombre">Nombre *</label>
+                <input id="nombre" type="text" th:field="*{nombre}" th:errorclass="invalido"
+                       placeholder="Real Madrid">
+                <!-- Aquí sale también el error de nombre repetido (rejectValue en el controlador) -->
+                <span class="error-campo" th:if="${#fields.hasErrors('nombre')}" th:errors="*{nombre}"></span>
+            </div>
+
+            <div class="campo">
+                <label for="liga">Liga *</label>
+                <input id="liga" type="text" th:field="*{liga}" th:errorclass="invalido"
+                       placeholder="LALIGA EA SPORTS">
+                <span class="error-campo" th:if="${#fields.hasErrors('liga')}" th:errors="*{liga}"></span>
+            </div>
+
+            <div class="campo">
+                <label for="pais">País *</label>
+                <input id="pais" type="text" th:field="*{pais}" th:errorclass="invalido"
+                       placeholder="España">
+                <span class="error-campo" th:if="${#fields.hasErrors('pais')}" th:errors="*{pais}"></span>
+            </div>
+
+            <div class="campo">
+                <label for="estadio">Estadio</label>
+                <input id="estadio" type="text" th:field="*{estadio}" th:errorclass="invalido"
+                       placeholder="Santiago Bernabéu">
+                <span class="error-campo" th:if="${#fields.hasErrors('estadio')}" th:errors="*{estadio}"></span>
+            </div>
+
+            <div class="campo">
+                <label for="fechaFundacion">Fecha de fundación</label>
+                <input id="fechaFundacion" type="date" th:field="*{fechaFundacion}" th:errorclass="invalido">
+                <span class="error-campo" th:if="${#fields.hasErrors('fechaFundacion')}"
+                      th:errors="*{fechaFundacion}"></span>
+            </div>
+        </div>
+
+        <div class="acciones acciones-formulario">
+            <a class="btn btn-fantasma" th:href="@{/equipos}">Cancelar</a>
+            <button type="submit" class="btn btn-principal">Crear equipo</button>
+        </div>
+    </form>
+</main>
+
+<footer th:replace="~{fragments/layout :: pie}"></footer>
+</body>
+</html>

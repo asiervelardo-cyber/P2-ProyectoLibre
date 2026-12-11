@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Equipos')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: cabecera('equipos')}"></header>
+
+<main>
+    <!-- Cabecera de la pantalla -->
+    <section class="cabecera-pantalla">
+        <div>
+            <h1>Equipos</h1>
+            <p class="descripcion">Cada equipo con su número de jugadores y el valor total de su plantilla.</p>
+        </div>
+        <div class="acciones">
+            <a class="btn btn-principal" th:href="@{/equipos/nuevo}">Añadir equipo</a>
+        </div>
+    </section>
+
+    <!-- Aviso tras crear o eliminar (POST/Redirect/GET) -->
+    <div class="aviso aviso-exito" th:if="${mensajeExito != null}" th:text="${mensajeExito}">
+        Equipo creado correctamente.
+    </div>
+
+    <p class="resumen-resultados" th:text="${equipos.size()} + ' equipos'">7 equipos</p>
+
+    <div class="tabla-contenedor" th:unless="${equipos.isEmpty()}">
+        <table class="tabla">
+            <thead>
+            <tr>
+                <th>Equipo</th>
+                <th>Liga</th>
+                <th>País</th>
+                <th class="numero">Jugadores</th>
+                <th class="numero">Valor total</th>
+                <th><span class="solo-lector">Acciones</span></th>
+            </tr>
+            </thead>
+            <tbody>
+            <!-- Una fila por equipo. Los totales vienen calculados en el DTO (COUNT y SUM). -->
+            <tr th:each="equipo : ${equipos}">
+                <td><span class="nombre-jugador" th:text="${equipo.nombre}">Real Madrid</span></td>
+                <td th:text="${equipo.liga}">LALIGA EA SPORTS</td>
+                <td class="texto-secundario" th:text="${equipo.pais}">España</td>
+                <td class="numero" th:text="${equipo.totalJugadores}">11</td>
+                <!-- Un equipo sin jugadores tiene valorTotal null: se muestra 0 € -->
+                <td class="numero"
+                    th:text="${#numbers.formatInteger(equipo.valorTotal != null ? equipo.valorTotal : 0, 1, 'POINT')} + ' €'">
+                    880.000.000 €
+                </td>
+                <td>
+                    <div class="acciones-fila">
+                        <!-- Borrado por POST. Si el equipo tiene jugadores, la BD lo impide
+                             y el @ControllerAdvice muestra la página de error 409. -->
+                        <form th:action="@{/equipos/{id}/eliminar(id=${equipo.id})}"
+                              method="post" class="form-en-linea"
+                              onsubmit="return confirm('¿Eliminar este equipo?');">
+                            <button type="submit" class="btn btn-peligro btn-pequeno">Eliminar</button>
+                        </form>
+                    </div>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Sin equipos -->
+    <div class="seccion vacio" th:if="${equipos.isEmpty()}">
+        <p>Todavía no hay equipos.</p>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: pie}"></footer>
+</body>
+</html>
